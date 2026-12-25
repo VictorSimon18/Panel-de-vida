@@ -54,6 +54,7 @@ export function render(state) {
       <h1 class="page-h">Diario</h1>
     </header>
 
+    <div class="duo"><div class="duo-a">
     <section class="card wine">
       <h2 class="card-h"><span class="h-dot" style="--c:var(--cyan)"></span>Hoy<span class="spacer"></span><small class="muted">${longDay(today)}</small></h2>
       <h2 class="wine-h">${hasContent(e) ? "Hoy ya está <em>apuntado</em>" : "¿Qué tal <em>hoy</em>?"}</h2>
@@ -69,6 +70,8 @@ export function render(state) {
     ${mem.length ? `<section class="card"><h2 class="card-h">En este día</h2>
       <div class="list">${mem.map(m => entryRow(state, m.entry, `${m.label} · ${shortDay(m.entry.date)}`)).join("")}</div></section>` : ""}
 
+    </div><div class="duo-b">
+
     <section class="card">
       <div class="month-nav" style="margin-top:0">
         <button class="icon-btn" type="button" data-act="month" data-n="-1" aria-label="Mes anterior">${icon.back}</button>
@@ -83,7 +86,8 @@ export function render(state) {
       <div class="search"><span>${icon.search}</span><input class="input" type="search" id="diary-search" placeholder="Buscar en el diario…" autocomplete="off" value="${esc(ui.q)}" aria-label="Buscar en el diario"></div>
       ${allTags(state).length ? `<div class="tag-row" style="margin-top:8px">${allTags(state).slice(0, 12).map(t => `<button class="chip small" type="button" data-act="tag" data-tag="${esc(t)}">#${esc(t)}</button>`).join("")}</div>` : ""}
       <div id="diary-results">${ui.q.trim() ? results(state) : ""}</div>
-    </section>`;
+    </section>
+    </div></div>`;
 }
 
 function calendar(state, today) {

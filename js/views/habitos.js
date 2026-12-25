@@ -39,6 +39,7 @@ export function render(state) {
   return `
     ${areaHeader(state, "hab")}
 
+    <div class="duo"><div class="duo-a">
     <section class="card wine">
       <h2 class="card-h"><span class="h-dot" style="--c:var(--hab)"></span>Hoy<span class="spacer"></span></h2>
       <h2 class="wine-h">${!ht.length ? "Tu <em>día</em>" : doneN === ht.length ? "Todo <em>hecho</em>" : ht.length - doneN === 1 ? "Te queda 1 <em>hábito</em>" : `Te quedan ${ht.length - doneN} <em>hábitos</em>`}</h2>
@@ -54,10 +55,13 @@ export function render(state) {
       <button class="btn primary" type="button" data-act="daylog" style="width:100%;margin-top:12px">Registro de hoy</button>
     </section>
 
+    </div><div class="duo-b">
+
     <div class="chips" role="tablist">${Object.entries(TABS).map(([k, l]) =>
       `<button type="button" role="tab" class="chip" data-act="tab" data-tab="${k}" aria-selected="${ui.tab === k}">${l}</button>`).join("")}</div>
 
-    ${({ habitos: habitosTab, rutina: rutinaTab, gym: gymTab, cuerpo: cuerpoTab, nutricion: nutricionTab, pasos: pasosTab, bienestar: bienestarTab })[ui.tab](state)}`;
+    ${({ habitos: habitosTab, rutina: rutinaTab, gym: gymTab, cuerpo: cuerpoTab, nutricion: nutricionTab, pasos: pasosTab, bienestar: bienestarTab })[ui.tab](state)}
+    </div></div>`;
 }
 
 // ---------- Hábitos

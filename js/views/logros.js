@@ -35,6 +35,7 @@ export function render(state) {
       <span class="count-pill num">${unlocked.size}/${ACHIEVEMENTS.length}</span>
     </header>
 
+    <div class="duo"><div class="duo-a">
     <section class="card player wine">
       <div class="player-top">
         <div class="lvl-badge"><small>Nivel</small><b class="num">${lv.level}</b></div>
@@ -61,6 +62,8 @@ export function render(state) {
       <div class="titles">${TITLES.map(([l, name]) => `<span class="title-step${lv.level >= l ? " on" : ""}${titleFor(lv.level) === name ? " cur" : ""}"><b>${name}</b><small>Nv. ${l}</small></span>`).join("")}</div>
     </section>
 
+    </div><div class="duo-b">
+
     ${["all", ...Object.keys(AREAS)].map(area => {
       const list = ACHIEVEMENTS.filter(a => a.area === area);
       const n = list.filter(a => unlocked.has(a.id)).length;
@@ -79,7 +82,8 @@ export function render(state) {
         <div class="day-h" style="color:${a.hex}"><span>${a.name}</span></div>
         <div class="list tight">${XP_RULES.filter(r => r[0] === a.key).map(r => `<div class="kv"><span>${r[1]}</span><b class="num">+${r[2]}</b></div>`).join("")}</div>`).join("")}
       <p class="hint" style="margin-top:12px">Cada nivel pide 50 XP más que el anterior: 100 para pasar al 2, 150 para el 3, 200 para el 4…</p>
-    </section>`;
+    </section>
+    </div></div>`;
 }
 
 const prog = (a, stats) => { const [c, g] = a.progress(stats); return Math.min(1, c / g); };

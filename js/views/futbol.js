@@ -60,7 +60,14 @@ export function render(state) {
     </div>
     <div class="chips" role="tablist">${Object.entries(TABS).map(([k, l]) =>
       `<button type="button" role="tab" class="chip" data-act="tab" data-tab="${k}" aria-selected="${ui.tab === k}">${l}</button>`).join("")}</div>
-    ${({ temporada: temporadaTab, partidos: partidosTab, entrenos: entrenosTab, stats: statsTab })[ui.tab](state, today)}`;
+    ${duo(({ temporada: temporadaTab, partidos: partidosTab, entrenos: entrenosTab, stats: statsTab })[ui.tab](state, today))}`;
+}
+
+/** En pantalla ancha, la tarjeta destacada a un lado y el resto al otro */
+function duo(html) {
+  if (!html.startsWith('<section class="card wine">')) return html;
+  const cut = html.indexOf("</section>") + "</section>".length;
+  return `<div class="duo"><div class="duo-a">${html.slice(0, cut)}</div><div class="duo-b">${html.slice(cut)}</div></div>`;
 }
 
 const addBtns = `<div class="btn-row">

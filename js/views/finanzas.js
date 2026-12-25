@@ -50,6 +50,7 @@ export function render(state) {
   return `
     ${areaHeader(state, "fin")}
 
+    <div class="duo"><div class="duo-a">
     <section class="card wine">
       <h2 class="card-h"><span class="h-dot" style="--c:var(--fin)"></span>${acc ? esc(acc.name) : "Saldo total"}<span class="spacer"></span></h2>
       ${fin.accounts.length > 1 ? `<div class="chips acc-chips" role="tablist" aria-label="Ver saldo de">
@@ -73,10 +74,13 @@ export function render(state) {
       <div class="legend"><span style="--c:var(--fin)">${acc ? `Saldo de ${esc(acc.name)}` : "Saldo total"} a final de cada mes</span></div>
     </section>
 
+    </div><div class="duo-b">
+
     <div class="chips" role="tablist">${Object.entries(TABS).map(([k, l]) =>
       `<button type="button" role="tab" class="chip" data-act="tab" data-tab="${k}" aria-selected="${ui.tab === k}">${l}</button>`).join("")}</div>
 
-    ${({ movs: movsTab, gastos: gastosTab, fijos: fijosTab, metas: metasTab, cuentas: cuentasTab })[ui.tab](state, sum)}`;
+    ${({ movs: movsTab, gastos: gastosTab, fijos: fijosTab, metas: metasTab, cuentas: cuentasTab })[ui.tab](state, sum)}
+    </div></div>`;
 }
 
 // ---------- Movimientos del mes, agrupados por día

@@ -207,6 +207,7 @@ El estilo es «Grafito con cristal»: fondo oscuro con manchas de color muy difu
 - **Resumen:** tarjeta principal burdeos (`--wine`) con un titular calculado con lo que queda hoy («Hoy tienes *4* pendientes», «Te quedan *2* hábitos» o «Hoy vas *al día*»), anillo del nivel, logros, racha y XP, y los botones *Ver logros* y *Apuntar*. Debajo, las cuatro áreas y un mosaico de saldo, pasos, hábitos y peso (cada casilla abre su pantalla). En *Hoy*, la fecha grande y cada cosa con su barra de color.
 - **Tarjeta burdeos por pantalla** (`.card.wine`): saldo en Finanzas, temporada y estadísticas en Fútbol, «Hoy» en Hábitos y en el Diario, resumen en Agenda y tu nivel en Logros, cada una con un titular (`.wine-h`). Ajustes y Semanas se quedan sobrias. Las hojas, la ficha de partido y el cronómetro usan el mismo fondo.
 - **Tipografía:** la palabra destacada usa Instrument Serif en cursiva (`fonts/`, licencia OFL); el resto, Inter.
+- **En el ordenador:** menú lateral de cristal. A partir de 1100 px de ancho, las pantallas de área ponen la tarjeta destacada a la izquierda y las pestañas con su contenido a la derecha (clases `.duo`, que en el móvil no hacen nada), y Ajustes reparte sus tarjetas en dos columnas.
 - **Barra inferior flotante**, con el icono de la sección activa en su color.
 
 ## Navegación
@@ -260,7 +261,7 @@ css/
   base.css              Reset, fondo grafito y estructura
   components.css        Tarjetas, barras de XP, barra inferior, hojas, botones…
   polish.css            Capa de acabado: cristal, color de cada área (--area), tarjeta principal y mosaico, barra flotante
-  desktop.css           Diseño de escritorio (≥ 1024 px): menú lateral, columnas, ventanas centrales
+  desktop.css           Diseño de escritorio (≥ 1024 px): menú lateral de cristal, columnas, ventanas centrales
 fonts/inter-latin.woff2 Tipografía Inter (incluida para funcionar sin conexión)
 icons/                  Icono de la app (SVG y PNG)
 js/

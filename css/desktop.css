@@ -5,7 +5,7 @@
    ========================================================= */
 
 .sidebar, .desk-greeting { display: none; }
-.cols, .col { display: contents; }
+.cols, .col, .duo, .duo-a, .duo-b { display: contents; }
 /* orden en el móvil: XP, Hoy, Hábitos, Dinero, Semana */
 .view[data-route="resumen"] .col-3 > * { order: 1; }
 .view[data-route="resumen"] .col-2 > :last-child { order: 2; }
@@ -68,7 +68,7 @@ kbd {
     gap: 16px;
     padding: 34px max(32px, calc((100vw - var(--side-w) - var(--content-w)) / 2)) 56px;
   }
-  .view[data-route="resumen"] { --content-w: 1220px; }
+  .view:is([data-route="resumen"], [data-route="finanzas"], [data-route="futbol"], [data-route="habitos"], [data-route="agenda"], [data-route="diario"], [data-route="logros"], [data-route="ajustes"]) { --content-w: 1180px; }
   .home-btn { display: none; }
   .area-head h1, .page-h { font-size: 26px; }
 
@@ -100,14 +100,19 @@ kbd {
   .lead { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: stretch; }
   .lead > .hero { grid-row: span 2; display: flex; flex-direction: column; justify-content: space-between; }
   .card { padding: 20px; }
-  .sidebar { background: #0b0c0e; border-right-color: rgba(255, 255, 255, .06); }
+  .sidebar {
+    top: 12px; bottom: 12px; left: 12px; width: calc(var(--side-w) - 12px); border-radius: var(--r);
+    background: rgba(255, 255, 255, .04); border: 1px solid var(--glass-line);
+    -webkit-backdrop-filter: blur(22px) saturate(140%); backdrop-filter: blur(22px) saturate(140%);
+    box-shadow: var(--shadow-card);
+  }
   .nav { position: relative; transition: color .15s, background .15s; }
   .nav[aria-current="page"] { background: linear-gradient(90deg, color-mix(in srgb, var(--c, var(--cyan)) 13%, var(--surface)), var(--surface)); }
   .nav[aria-current="page"]::before {
     content: ""; position: absolute; left: -14px; top: 9px; bottom: 9px; width: 3px; border-radius: 0 3px 3px 0;
     background: var(--c, var(--cyan));
   }
-  .brand .logo { box-shadow: 0 0 0 2px #0b0c0e, 0 0 0 3.5px color-mix(in srgb, var(--cyan) 65%, transparent); }
+  .brand .logo { box-shadow: 0 0 0 2px #141519, 0 0 0 3.5px color-mix(in srgb, var(--cyan) 65%, transparent); }
   .achs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .area-head h1, .page-h { font-size: 30px; }
   * { scrollbar-width: thin; scrollbar-color: #2e3036 transparent; }
@@ -120,4 +125,17 @@ kbd {
   /* Botones de acción a su tamaño natural (en los formularios siguen a lo ancho) */
   .card > .btn-row { justify-content: flex-start; }
   .card > .btn-row .btn { flex: 0 0 auto; min-width: 180px; }
+}
+
+/* Dos columnas en las pantallas de área: a la izquierda la tarjeta destacada,
+   a la derecha las pestañas y su contenido. Por debajo de 1100 px van apiladas. */
+@media (min-width: 1100px) {
+  .duo { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 16px; align-items: start; }
+  .duo-a, .duo-b { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+  .duo-b > .chips { flex-wrap: wrap; overflow: visible; }
+
+  /* Ajustes: tarjetas repartidas en dos columnas */
+  .view[data-route="ajustes"] { display: block; columns: 2; column-gap: 16px; }
+  .view[data-route="ajustes"] > * { break-inside: avoid; margin-bottom: 16px; }
+  .view[data-route="ajustes"] > .topbar { column-span: all; }
 }

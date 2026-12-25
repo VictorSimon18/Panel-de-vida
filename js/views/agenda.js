@@ -48,6 +48,7 @@ export function render(state) {
   return `
     ${areaHeader(state, "ag")}
 
+    <div class="duo"><div class="duo-a">
     <section class="card wine">
       <h2 class="card-h"><span class="h-dot" style="--c:var(--agenda)"></span>Resumen<span class="spacer"></span></h2>
       <h2 class="wine-h">${sum.overdue ? `Tienes ${sum.overdue} <em>${sum.overdue === 1 ? "atrasada" : "atrasadas"}</em>` : sum.today ? `Tienes ${sum.today} para <em>hoy</em>` : "Día <em>despejado</em>"}</h2>
@@ -64,10 +65,13 @@ export function render(state) {
       <button class="btn small link-btn" type="button" data-act="export">${icon.ag} Exportar al Calendario del iPhone</button>
     </section>
 
+    </div><div class="duo-b">
+
     <div class="chips" role="tablist">${Object.entries(TABS).map(([k, l]) =>
       `<button type="button" role="tab" class="chip" data-act="tab" data-tab="${k}" aria-selected="${ui.tab === k}">${l}</button>`).join("")}</div>
 
-    ${ui.tab === "tareas" ? tareasTab(state) : calendarioTab(state)}`;
+    ${ui.tab === "tareas" ? tareasTab(state) : calendarioTab(state)}
+    </div></div>`;
 }
 
 // ---------- Tareas
