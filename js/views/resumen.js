@@ -1,4 +1,4 @@
-// Pantalla de resumen (variante A · HUD compacto) conectada a los datos.
+// Pantalla de resumen (cristal «maqueta C»): tarjeta principal, mosaico y tarjetas del día.
 
 import { AREAS, levelFromXp, titleFor } from "../game.js";
 import { esc, int, money as eur, longDate, monthName, toast, avatar } from "../ui.js";
@@ -6,6 +6,11 @@ import { icon } from "../icons.js";
 import { backupDue } from "../backup.js";
 import { update } from "../state.js";
 import { todayItems, money, week, streak, iso, parseISO } from "../stats.js";
+import { weightTrend } from "../trends.js";
+import { balanceHistory } from "../finance.js";
+import { openQuickAdd } from "../quickadd.js";
+import { showHabTab } from "./habitos.js";
+import { STEPS_HABIT_ID } from "../inbox.js";
 import { habitsToday, habitValue, setHabitValue, AUTO_LABEL } from "../habits.js";
 import { toggleTask } from "../agenda.js";
 import { weekChart, ring } from "../charts.js";
@@ -41,24 +46,19 @@ export function render(state) {
     ${monthlyBanner(state)}
     ${weeklyBanner(state)}
 
-    <div class="cols">
-    <div class="col col-1">
-    <section class="card hud" aria-label="Experiencia">
-      <a class="hud-top" href="#logros" aria-label="Nivel ${lv.level}: ver logros">
-        <span class="hud-ring">${ring(lv.pct, "#7cc4e4", { size: 68, stroke: 6 })}<b class="num">${lv.level}</b></span>
-        <span class="hud-t">
-          <small><em>${titleFor(lv.level)}</em> · ${(g.achievements || []).length} logros</small>
-          <b class="num">${int(lv.into)} <i>/ ${int(lv.need)} XP</i></b>
-          <small>Te faltan ${int(lv.need - lv.into)} XP para el nivel ${lv.level + 1}</small>
-        </span>
-        ${icon.chevron}
-      </a>
+    <div class="lead">
+    ${heroCard(state, lv, days)}
+    <section class="card areas" aria-label="Niveles por área">
       <div class="area-levels">${Object.values(AREAS).map(a => {
         const al = levelFromXp(g.areaXp[a.key] || 0);
         return `<a href="#${a.route}" style="--c:${a.color}"><span class="al-ico">${icon[a.key]}</span><div class="lbl">${a.short}</div><div class="lv">Nv. ${al.level}</div><div class="mini"><i style="width:${al.pct}%"></i></div></a>`;
       }).join("")}</div>
     </section>
+    ${tiles(state)}
+    </div>
 
+    <div class="cols">
+    <div class="col col-1">
     ${todayCard(state)}
     ${diaryCard(state)}
     </div>
@@ -87,25 +87,102 @@ function banners(state) {
   return out;
 }
 
+// ---------- Tarjeta principal: titular calculado con lo que queda hoy, nivel y accesos
+function headline(state) {
+  const pend = todayItems(state).pending.length;
+  if (pend) return pend === 1 ? "Hoy tienes <em>un</em> pendiente" : `Hoy tienes <em>${pend}</em> pendientes`;
+  const habits = habitsToday(state).filter(h => !h.done).length;
+  if (habits) return habits === 1 ? "Te queda <em>un</em> hábito" : `Te quedan <em>${habits}</em> hábitos`;
+  return "Hoy vas <em>al día</em>";
+}
+
+function heroCard(state, lv, days) {
+  const g = state.game;
+  return `<section class="hero" aria-label="Nivel y experiencia">
+    <div class="hero-top">
+      <div>
+        <span class="hero-chip"><i></i>Nivel ${lv.level} · ${titleFor(lv.level)}</span>
+        <h2>${headline(state)}</h2>
+        <p>Llevas ${int(lv.into)} de ${int(lv.need)} XP. Te faltan ${int(lv.need - lv.into)} para el nivel ${lv.level + 1}.</p>
+      </div>
+      <div class="hero-ring">${ring(lv.pct, "#fff", { size: 96, stroke: 8 })}<span><b class="num">${lv.pct}%</b><small>del nivel</small></span></div>
+    </div>
+    <div class="hero-stats">
+      <div><b class="num">${(g.achievements || []).length}</b><small>logros</small></div>
+      <div><b class="num">${days}</b><small>${days === 1 ? "día de racha" : "días de racha"}</small></div>
+      <div><b class="num">${int(g.xp)}</b><small>XP en total</small></div>
+    </div>
+    <div class="hero-acts">
+      <a class="hero-btn solid" href="#logros">Ver logros ${icon.chevron}</a>
+      <button class="hero-btn" type="button" data-act="quick">${icon.plus} Apuntar</button>
+    </div>
+  </section>`;
+}
+
+// ---------- Mosaico: saldo, pasos, hábitos y peso
+function spark(values) {
+  if (values.length < 2) return "";
+  const lo = Math.min(...values), hi = Math.max(...values), span = hi - lo || 1;
+  const pts = values.map((v, i) => `${(i / (values.length - 1) * 100).toFixed(1)},${(20 - (v - lo) / span * 18).toFixed(1)}`).join(" ");
+  return `<svg class="spark" viewBox="0 0 100 22" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pts}" vector-effect="non-scaling-stroke"/></svg>`;
+}
+
+const tile = ({ cls = "", href, go = "", color, ico, tag = "", value, label, extra = "" }) => `
+  <a class="tile ${cls}" href="${href}"${go ? ` data-go="${go}"` : ""} style="${color ? `--c:${color}` : ""}">
+    <span class="tile-ic">${ico}</span>${tag ? `<span class="tile-tag num">${tag}</span>` : ""}
+    <b class="num">${value}</b><small>${label}</small>${extra}
+  </a>`;
+const bar = (pct, color) => `<span class="hb-track" style="--c:${color}"><i style="width:${Math.min(100, pct)}%"></i></span>`;
+
+function tiles(state) {
+  const today = iso();
+  const m = money(state);
+  const accounts = state.finance.accounts.length;
+  const stepsHabit = state.habits.habits.find(h => h.id === STEPS_HABIT_ID && !h.archived);
+  const steps = stepsHabit ? habitValue(state, stepsHabit, today) : 0;
+  const goal = stepsHabit?.target || 10000;
+  const habits = habitsToday(state);
+  const done = habits.filter(h => h.done).length;
+  const w = weightTrend(state, 30);
+  const d7 = w.change7;
+  return `<div class="tiles">
+    ${tile({ cls: "wine", href: "#finanzas", ico: icon.fin, tag: m.income > 0 ? `+${int(m.income)} €` : "",
+      value: eur(m.total).replace(/,\d\d €$/, " €"), label: accounts ? `Saldo total · ${accounts} ${accounts === 1 ? "cuenta" : "cuentas"}` : "Crea tu primera cuenta",
+      extra: accounts ? spark(balanceHistory(state, today.slice(0, 7), 6).map(x => x.value)) : "" })}
+    ${tile({ href: "#habitos", go: "pasos", color: "var(--fin)", ico: icon.bolt, tag: stepsHabit ? `${Math.round(steps / goal * 100)}%` : "",
+      value: stepsHabit ? int(steps) : "—", label: stepsHabit ? `pasos de ${int(goal)}` : "pasos (sin datos de Salud)",
+      extra: stepsHabit ? bar(steps / goal * 100, "var(--fin)") : "" })}
+    ${tile({ href: "#habitos", go: "habitos", color: "var(--hab)", ico: icon.hab,
+      value: habits.length ? `${done} de ${habits.length}` : "—", label: habits.length ? "hábitos de hoy" : "sin hábitos hoy",
+      extra: habits.length ? bar(done / habits.length * 100, "var(--hab)") : "" })}
+    ${tile({ href: "#habitos", go: "cuerpo", color: "var(--agenda)", ico: icon.clock,
+      tag: d7 != null && Math.abs(d7) >= 0.05 ? `${d7 > 0 ? "+" : "−"}${num1(Math.abs(d7))} kg` : "",
+      value: w.last ? `${num1(w.last.avg)} kg` : "—", label: w.last ? "peso · media de 7 días" : "apunta tu peso",
+      extra: spark(w.points.map(p => p.avg)) })}
+  </div>`;
+}
+
 function todayCard(state) {
   const { pending, done, total } = todayItems(state);
-  const header = `<h2 class="card-h"><span class="h-dot" style="--c:var(--agenda)"></span>Hoy · ${longDate()}<span class="spacer"></span>${total ? `<span class="count num">${done.length}/${total}</span>` : ""}<a href="#agenda">Agenda</a></h2>`;
-  if (!total) return `<section class="card">${header}<div class="empty">Nada pendiente para hoy.<br>Pulsa <b>+</b> para añadir una tarea o un evento.</div></section>`;
+  const now = new Date();
+  const dateBlock = `<div class="today-date"><b class="num">${now.getDate()}</b><span>${new Intl.DateTimeFormat("es-ES", { weekday: "long" }).format(now)} · ${monthName(now)}</span></div>`;
+  const header = `<h2 class="card-h"><span class="h-dot" style="--c:var(--agenda)"></span>Hoy<span class="spacer"></span>${total ? `<span class="count num">${done.length}/${total}</span>` : ""}<a href="#agenda">Agenda</a></h2>`;
+  if (!total) return `<section class="card today">${header}${dateBlock}<div class="empty">Nada pendiente para hoy.<br>Pulsa <b>+</b> para añadir una tarea o un evento.</div></section>`;
 
   const row = it => {
     if (it.kind === "event") return `
-      <div class="item"><span class="tick event">${icon.clock}</span>
+      <div class="item" style="--bar:var(--fut)"><span class="tick event">${icon.clock}</span>
         <div class="t">${esc(it.title)}<small>Evento${it.place ? ` · ${esc(it.place)}` : ""}</small></div>
         <span class="tag num" style="--c:var(--hab)">${it.time}</span></div>`;
     const [pl, pc] = PRI[it.priority] || PRI.media;
     return `
-      <button class="item tap${it.done ? " is-done" : ""}" type="button" data-task="${it.id}" aria-pressed="${!!it.done}">
+      <button class="item tap${it.done ? " is-done" : ""}" type="button" data-task="${it.id}" aria-pressed="${!!it.done}" style="--bar:${it.done ? "var(--dim)" : it.overdue ? "var(--danger)" : pc}">
         <span class="tick" style="--c:${pc}">${icon.check}</span>
         <span class="t">${esc(it.title)}<small>${it.overdue ? `<span style="color:var(--danger)">Atrasada</span>` : "Tarea"}${it.time ? ` · antes de las ${it.time}` : ""}</small></span>
         ${it.done ? "" : `<span class="tag" style="--c:${pc}">${pl}</span>`}
       </button>`;
   };
-  return `<section class="card">${header}<div class="list">${pending.map(row).join("")}${done.map(row).join("")}</div></section>`;
+  return `<section class="card today">${header}${dateBlock}<div class="list">${pending.map(row).join("")}${done.map(row).join("")}</div></section>`;
 }
 
 function habitsCard(state) {
@@ -173,6 +250,9 @@ function weekCard(state) {
 // ---------- Interacción: marcar tareas y hábitos desde el resumen
 export function mount(root, _state, signal) {
   root.addEventListener("click", e => {
+    if (e.target.closest("[data-act=quick]")) { openQuickAdd(); return; }
+    const go = e.target.closest("[data-go]");
+    if (go) { showHabTab(go.dataset.go); return; }          // el enlace navega solo
     const tx = e.target.closest("[data-tx]");
     if (tx) { openTxForm({ id: tx.dataset.tx }); return; }
     const da = e.target.closest("[data-act=view-entry], [data-act=write-today]");

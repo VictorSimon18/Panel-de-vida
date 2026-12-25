@@ -200,14 +200,13 @@ Si **Abrir en Calendario** no muestra el botón *Añadir todo*, usa **Compartir 
 
 ## Aspecto
 
-El estilo es «Grafito»: oscuro, neutro y sin brillos. Encima va una capa de acabado (`css/polish.css`):
+El estilo es «Grafito con cristal»: fondo oscuro con manchas de color muy difuminadas y tarjetas translúcidas. La capa de acabado está en `css/polish.css`:
 
-- **Color de área:** `app.js` pone `data-area` en `<body>` y `tokens.css` lo convierte en la variable `--area`. Con ella se tiñen el fondo de arriba (muy suave), las pestañas elegidas, los botones segmentados y el borde de los campos activos. En el Resumen y demás pantallas es el azul de interfaz.
+- **Color de área:** `app.js` pone `data-area` en `<body>` y `tokens.css` lo convierte en la variable `--area`. Con ella se tiñen la mancha de arriba del fondo, las pestañas elegidas, los botones segmentados y el borde de los campos activos.
+- **Cristal:** `--glass`, `--glass-soft` y `--glass-line` (en `tokens.css`) para tarjetas y fichas; radios de 24 px en tarjetas.
+- **Resumen:** tarjeta principal burdeos (`--wine`) con un titular calculado con lo que queda hoy («Hoy tienes *4* pendientes», «Te quedan *2* hábitos» o «Hoy vas *al día*»), anillo del nivel, logros, racha y XP, y los botones *Ver logros* y *Apuntar*. Debajo, las cuatro áreas y un mosaico de saldo, pasos, hábitos y peso (cada casilla abre su pantalla). En *Hoy*, la fecha grande y cada cosa con su barra de color.
+- **Tipografía:** la palabra destacada usa Instrument Serif en cursiva (`fonts/`, licencia OFL); el resto, Inter.
 - **Barra inferior flotante**, con el icono de la sección activa en su color.
-- **Resumen:** saludo, anillo con tu nivel y las cuatro áreas como fichas con icono.
-- Tarjetas con algo de profundidad, radios unificados (`--r` 18 px en tarjetas, `--r-md` 12 px en botones, campos y fichas) y logros en cuadrícula.
-
-Para volver al aspecto anterior basta con quitar `polish.css` de `index.html` (y de la lista de `sw.js`).
 
 ## Navegación
 
@@ -259,7 +258,7 @@ css/
   tokens.css            Colores, tipografía y medidas (cambia aquí el estilo)
   base.css              Reset, fondo grafito y estructura
   components.css        Tarjetas, barras de XP, barra inferior, hojas, botones…
-  polish.css            Capa de acabado: profundidad, color de cada área (--area), barra inferior flotante
+  polish.css            Capa de acabado: cristal, color de cada área (--area), tarjeta principal y mosaico, barra flotante
   desktop.css           Diseño de escritorio (≥ 1024 px): menú lateral, columnas, ventanas centrales
 fonts/inter-latin.woff2 Tipografía Inter (incluida para funcionar sin conexión)
 icons/                  Icono de la app (SVG y PNG)

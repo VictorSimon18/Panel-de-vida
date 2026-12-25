@@ -25,6 +25,9 @@ const dayName = s => { const t = new Intl.DateTimeFormat("es-ES", { weekday: "sh
 // Botón "+": registro del día; y gimnasio/fútbol desde "Entreno o tiempo"
 registerQuickAction("habit", () => openDayLog());
 
+/** Abrir Hábitos en una pestaña concreta (lo usa el mosaico del Resumen) */
+export const showHabTab = tab => { ui.tab = tab; };
+
 export function render(state) {
   const today = iso();
   const ht = habitsToday(state);
