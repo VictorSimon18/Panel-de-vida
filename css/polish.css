@@ -313,3 +313,65 @@ body::before {
   position: relative; padding: 10px 12px 10px 16px; border: 1px solid var(--glass-line); border-radius: 16px; background: var(--glass-soft);
 }
 .today .item::before { content: ""; position: absolute; left: 6px; top: 12px; bottom: 12px; width: 3px; border-radius: 3px; background: var(--bar, var(--muted)); }
+
+/* =========================================================
+   Tarjeta burdeos de cada pantalla (.card.wine) y su titular
+   ========================================================= */
+.card.wine {
+  overflow: hidden; color: #fff; background: var(--wine); border-color: rgba(255, 255, 255, .16);
+  box-shadow: 0 18px 36px -18px rgba(168, 40, 63, .65), inset 0 1px 0 rgba(255, 255, 255, .24);
+}
+.card.wine::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(120% 60% at 90% -10%, rgba(255, 255, 255, .17), transparent 60%); }
+.card.wine > * { position: relative; z-index: 1; }
+.wine-h { margin: 10px 0 0; font-size: 25px; line-height: 1.12; font-weight: 650; letter-spacing: -.03em; text-wrap: balance; }
+.wine-h:first-child { margin-top: 0; }
+.wine-h em, .card.wine .ptitle { font-family: "Instrument Serif", Georgia, serif; font-style: italic; font-weight: 400; letter-spacing: 0; }
+.wine-h em { font-size: 1.2em; }
+.card.wine .ptitle { font-size: 22px; color: #fff; }
+
+/* textos secundarios */
+.card.wine :is(.card-h, .card-h a, b, .kv span) { color: #fff; }
+.card.wine :is(.muted, .money-sub, .hint, small, .xpmeta, .kv span:first-child, .last5 small) { color: rgba(255, 255, 255, .76); }
+.card.wine b[style] { color: #fff !important; }
+.card.wine .h-dot { box-shadow: 0 0 0 4px rgba(255, 255, 255, .18); }
+.card.wine .pos { color: #baf5d3; }
+.card.wine .neg { color: #ffd6df; }
+.card.wine :focus-visible { outline-color: #fff; }
+
+/* fichas, pestañas y botones */
+.card.wine :is(.split > div, .fut-big, .kv.big, .lvl-badge) { background: rgba(255, 255, 255, .11); border-color: rgba(255, 255, 255, .18); }
+.card.wine .fut-big b { color: #fff; }
+.card.wine .chip { background: rgba(255, 255, 255, .12); border-color: rgba(255, 255, 255, .22); color: #fff; }
+.card.wine .chip[aria-selected="true"] { background: #fff; border-color: #fff; color: #5a0f24; }
+.card.wine .icon-btn { background: rgba(255, 255, 255, .12); border-color: rgba(255, 255, 255, .24); color: #fff; }
+.card.wine .btn { border-radius: 999px; background: transparent; border: 1px solid rgba(255, 255, 255, .45); color: #fff; box-shadow: none; }
+.card.wine .btn.primary { background: #fff; border-color: #fff; color: #5a0f24; box-shadow: 0 8px 20px -12px rgba(0, 0, 0, .5); }
+.card.wine .list > * { border-color: rgba(255, 255, 255, .18); }
+.card.wine .legend span::before { background: #fff; }
+.card.wine .chart text { fill: rgba(255, 255, 255, .8); }
+.card.wine .ring circle:first-child { stroke: rgba(255, 255, 255, .2); }
+
+/* fútbol: resultados legibles sobre burdeos */
+.card.wine .vde > span { color: #fff; }
+.card.wine .res-dot { background: #fff; border-color: #fff; color: color-mix(in srgb, var(--c) 55%, #000); }
+.card.wine > .btn-row { margin-top: 14px; }
+
+/* diario y logros */
+.card.wine .tag { background: rgba(255, 255, 255, .18); color: #fff; }
+.card.wine .diary-thumb.none { border-color: rgba(255, 255, 255, .5); background: rgba(255, 255, 255, .14); color: #fff; }
+.card.wine :is(.xpbar, .mini) { background: rgba(255, 255, 255, .2); }
+.card.wine .xpbar > i { background: #fff; }
+.card.wine .area-xp-row .mini > i { background: var(--c); }
+
+/* ---------- Controles de cristal ---------- */
+.input, .seg-toggle, .team-bar { background: rgba(255, 255, 255, .045); border-color: var(--glass-line); }
+.gym-switch button[aria-selected="false"] { background: var(--glass); border-color: var(--glass-line); }
+select.input option { background: #17181b; color: var(--fg); }
+
+/* ---------- Hojas, ficha de partido y cronómetro ---------- */
+.sheet { background: radial-gradient(90% 260px at 100% 0%, rgba(168, 40, 63, .3), transparent 70%), radial-gradient(80% 220px at 0% 0%, color-mix(in srgb, var(--area) 16%, transparent), transparent 70%), #17181b; }
+.sheet .match-head { background: var(--wine); border-color: rgba(255, 255, 255, .18); color: #fff; }
+.sheet .match-head :is(b, span, small) { color: #fff; }
+.rt-run { background: radial-gradient(80% 45% at 0% 0%, color-mix(in srgb, var(--hab) 16%, transparent), transparent 70%), radial-gradient(80% 45% at 100% 100%, rgba(168, 40, 63, .34), transparent 70%), var(--night); }
+.card.wine > .item { border-top: 0; }
+.sheet .match-head :is(b, span, small) { color: #fff !important; }

@@ -205,6 +205,7 @@ El estilo es «Grafito con cristal»: fondo oscuro con manchas de color muy difu
 - **Color de área:** `app.js` pone `data-area` en `<body>` y `tokens.css` lo convierte en la variable `--area`. Con ella se tiñen la mancha de arriba del fondo, las pestañas elegidas, los botones segmentados y el borde de los campos activos.
 - **Cristal:** `--glass`, `--glass-soft` y `--glass-line` (en `tokens.css`) para tarjetas y fichas; radios de 24 px en tarjetas.
 - **Resumen:** tarjeta principal burdeos (`--wine`) con un titular calculado con lo que queda hoy («Hoy tienes *4* pendientes», «Te quedan *2* hábitos» o «Hoy vas *al día*»), anillo del nivel, logros, racha y XP, y los botones *Ver logros* y *Apuntar*. Debajo, las cuatro áreas y un mosaico de saldo, pasos, hábitos y peso (cada casilla abre su pantalla). En *Hoy*, la fecha grande y cada cosa con su barra de color.
+- **Tarjeta burdeos por pantalla** (`.card.wine`): saldo en Finanzas, temporada y estadísticas en Fútbol, «Hoy» en Hábitos y en el Diario, resumen en Agenda y tu nivel en Logros, cada una con un titular (`.wine-h`). Ajustes y Semanas se quedan sobrias. Las hojas, la ficha de partido y el cronómetro usan el mismo fondo.
 - **Tipografía:** la palabra destacada usa Instrument Serif en cursiva (`fonts/`, licencia OFL); el resto, Inter.
 - **Barra inferior flotante**, con el icono de la sección activa en su color.
 

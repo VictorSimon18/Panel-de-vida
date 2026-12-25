@@ -90,9 +90,9 @@ function banners(state) {
 // ---------- Tarjeta principal: titular calculado con lo que queda hoy, nivel y accesos
 function headline(state) {
   const pend = todayItems(state).pending.length;
-  if (pend) return pend === 1 ? "Hoy tienes <em>un</em> pendiente" : `Hoy tienes <em>${pend}</em> pendientes`;
+  if (pend) return pend === 1 ? "Hoy tienes 1 <em>pendiente</em>" : `Hoy tienes ${pend} <em>pendientes</em>`;
   const habits = habitsToday(state).filter(h => !h.done).length;
-  if (habits) return habits === 1 ? "Te queda <em>un</em> hábito" : `Te quedan <em>${habits}</em> hábitos`;
+  if (habits) return habits === 1 ? "Te queda 1 <em>hábito</em>" : `Te quedan ${habits} <em>hábitos</em>`;
   return "Hoy vas <em>al día</em>";
 }
 

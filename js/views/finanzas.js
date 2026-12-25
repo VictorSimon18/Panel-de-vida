@@ -50,7 +50,7 @@ export function render(state) {
   return `
     ${areaHeader(state, "fin")}
 
-    <section class="card">
+    <section class="card wine">
       <h2 class="card-h"><span class="h-dot" style="--c:var(--fin)"></span>${acc ? esc(acc.name) : "Saldo total"}<span class="spacer"></span></h2>
       ${fin.accounts.length > 1 ? `<div class="chips acc-chips" role="tablist" aria-label="Ver saldo de">
         <button type="button" role="tab" class="chip small" data-act="acc" data-id="" aria-selected="${!acc}">Total</button>
@@ -69,7 +69,7 @@ export function render(state) {
         <div><small>Balance</small><b class="num ${cardSum.net >= 0 ? "pos" : "neg"}">${signed(cardSum.net)}</b></div>
       </div>
       ${cardSum.transfers ? `<div class="money-sub">Transferencias del mes: <b class="num">${signed(cardSum.transfers)}</b></div>` : ""}
-      ${areaChart(hist, { color: "#7fcf9b", format: v => money(v).replace(/,\d\d €$/, " €"), id: "bal" })}
+      ${areaChart(hist, { color: "#ffffff", format: v => money(v).replace(/,\d\d €$/, " €"), id: "bal" })}
       <div class="legend"><span style="--c:var(--fin)">${acc ? `Saldo de ${esc(acc.name)}` : "Saldo total"} a final de cada mes</span></div>
     </section>
 

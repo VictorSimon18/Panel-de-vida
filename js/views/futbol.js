@@ -74,7 +74,9 @@ function temporadaTab(state, today) {
   if (!ms.length && !tr.length) return `<section class="card">${addBtns}
     <div class="empty">Aún no hay nada en la temporada ${seasonLabel(ui.season)}.<br>Apunta tus partidos con el resultado, tus goles, asistencias y tu nota para ver aquí tu temporada.</div></section>`;
   const trMin = tr.reduce((a, w) => a + (w.minutes || 0), 0);
-  return `<section class="card">${addBtns}
+  const head = s.V ? `${s.V} <em>${s.V === 1 ? "victoria" : "victorias"}</em> en ${s.played} ${s.played === 1 ? "partido" : "partidos"}` : "Tu <em>temporada</em>";
+  return `<section class="card wine">
+    <h2 class="wine-h">${head}</h2>
     <div class="fut-hero">
       <div class="fut-big"><b class="num">${s.goals}</b><small>goles</small></div>
       <div class="fut-big"><b class="num">${s.assists}</b><small>asistencias</small></div>
@@ -85,6 +87,10 @@ function temporadaTab(state, today) {
       <span class="muted">Goles del equipo ${s.gf}–${s.ga}</span>
     </div>` : ""}
     ${s.last5.length ? `<div class="last5"><small>Últimos partidos</small><div>${s.last5.map(x => resDot(x.r)).join("")}</div></div>` : ""}
+    ${addBtns}
+  </section>
+  <section class="card">
+    <h2 class="card-h"><span class="h-dot" style="--c:var(--fut)"></span>Tus números<span class="spacer"></span></h2>
     <div class="week-stats">
       <div><b class="num" style="color:var(--fut)">${s.rating != null ? num1(s.rating) : "—"}</b><small>nota media</small></div>
       <div><b class="num">${int(s.minutes)}</b><small>minutos jugados</small></div>
@@ -150,8 +156,8 @@ function statsTab(state) {
   const recLine = (label, m, val) => m
     ? `<button class="kv tap-kv" type="button" data-act="view-match" data-id="${m.id}"><span>★ ${label}</span><span class="num">${val}${m.rival ? ` · ${esc(m.rival)}` : ""}</span></button>`
     : `<div class="kv"><span>★ ${label}</span><span class="muted">—</span></div>`;
-  return `<section class="card">
-    <h2 class="card-h">Temporada ${seasonLabel(ui.season)}</h2>
+  return `<section class="card wine">
+    <h2 class="wine-h">Tus <em>cifras</em> ${seasonLabel(ui.season)}</h2>
     <div class="fut-hero">
       ${big(s.played, s.played === 1 ? "partido" : "partidos")}
       ${big(decided ? `${Math.round(s.V / decided * 100)} %` : "—", "victorias")}

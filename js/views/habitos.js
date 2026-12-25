@@ -39,10 +39,11 @@ export function render(state) {
   return `
     ${areaHeader(state, "hab")}
 
-    <section class="card">
+    <section class="card wine">
       <h2 class="card-h"><span class="h-dot" style="--c:var(--hab)"></span>Hoy<span class="spacer"></span></h2>
+      <h2 class="wine-h">${!ht.length ? "Tu <em>día</em>" : doneN === ht.length ? "Todo <em>hecho</em>" : ht.length - doneN === 1 ? "Te queda 1 <em>hábito</em>" : `Te quedan ${ht.length - doneN} <em>hábitos</em>`}</h2>
       <div class="today-hab">
-        ${ring(ht.length ? doneN / ht.length * 100 : 0, "#e88fb4", { size: 64, stroke: 6, label: `${doneN}/${ht.length}` })}
+        ${ring(ht.length ? doneN / ht.length * 100 : 0, "#ffffff", { size: 64, stroke: 6, label: `${doneN}/${ht.length}` })}
         <div class="today-stats">
           <div><b class="num">${sp.weekGym}</b><small>gimnasio esta semana</small></div>
           <div><b class="num">${sp.weekFutbol}</b><small>fútbol esta semana</small></div>

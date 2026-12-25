@@ -48,8 +48,9 @@ export function render(state) {
   return `
     ${areaHeader(state, "ag")}
 
-    <section class="card">
+    <section class="card wine">
       <h2 class="card-h"><span class="h-dot" style="--c:var(--agenda)"></span>Resumen<span class="spacer"></span></h2>
+      <h2 class="wine-h">${sum.overdue ? `Tienes ${sum.overdue} <em>${sum.overdue === 1 ? "atrasada" : "atrasadas"}</em>` : sum.today ? `Tienes ${sum.today} para <em>hoy</em>` : "Día <em>despejado</em>"}</h2>
       <div class="ag-stats">
         <div><b class="num" style="color:${sum.overdue ? "var(--danger)" : "var(--fg)"}">${sum.overdue}</b><small>atrasadas</small></div>
         <div><b class="num" style="color:var(--agenda)">${sum.today}</b><small>para hoy</small></div>

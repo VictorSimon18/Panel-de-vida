@@ -54,8 +54,9 @@ export function render(state) {
       <h1 class="page-h">Diario</h1>
     </header>
 
-    <section class="card">
+    <section class="card wine">
       <h2 class="card-h"><span class="h-dot" style="--c:var(--cyan)"></span>Hoy<span class="spacer"></span><small class="muted">${longDay(today)}</small></h2>
+      <h2 class="wine-h">${hasContent(e) ? "Hoy ya está <em>apuntado</em>" : "¿Qué tal <em>hoy</em>?"}</h2>
       ${hasContent(e) ? entryRow(state, e, "Tu entrada de hoy") : `<p class="hint" style="margin-top:8px">Una frase basta: qué has hecho, cómo te has sentido, algo que quieras recordar.</p>`}
       <button class="btn primary" type="button" data-act="write-today" style="width:100%;margin-top:10px">${hasContent(e) ? "Editar hoy" : `${icon.plus} Escribir hoy`}</button>
       <div class="week-stats">

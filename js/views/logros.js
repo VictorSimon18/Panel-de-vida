@@ -35,7 +35,7 @@ export function render(state) {
       <span class="count-pill num">${unlocked.size}/${ACHIEVEMENTS.length}</span>
     </header>
 
-    <section class="card player">
+    <section class="card player wine">
       <div class="player-top">
         <div class="lvl-badge"><small>Nivel</small><b class="num">${lv.level}</b></div>
         <div class="t">
