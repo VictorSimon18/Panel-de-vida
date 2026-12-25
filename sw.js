@@ -1,7 +1,7 @@
 // Service worker: guarda la app en caché para que funcione sin conexión.
 // IMPORTANTE: sube VERSION cada vez que publiques cambios, para que el iPhone descargue la nueva versión.
 
-const VERSION = "v0.27.0";
+const VERSION = "v0.28.0";
 const CACHE = `panel-de-vida-${VERSION}`;
 
 const FILES = [
@@ -20,6 +20,7 @@ const FILES = [
   "icons/icon-512.png",
   "icons/apple-touch-icon.png",
   "js/app.js",
+  "js/desk.js",
   "js/db.js",
   "js/state.js",
   "js/game.js",

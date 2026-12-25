@@ -13,6 +13,7 @@ import { atajosCard, mountAtajosCard } from "./atajos.js";
 import { hevyCard, mountHevyCard } from "./hevy-ui.js";
 import { syncConfigured } from "../sync.js";
 import { hasAnyData } from "../stats.js";
+import { isDesk, deskHeader } from "../desk.js";
 
 const fmt = iso => iso ? new Intl.DateTimeFormat("es-ES", { dateStyle: "medium", timeStyle: "short" }).format(new Date(iso)) : "Nunca";
 const isStandalone = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
@@ -21,10 +22,11 @@ export function render(state) {
   const last = state.settings.lastBackupAt;
   const ago = daysSince(last);
   return `
+    ${isDesk() ? deskHeader("Ajustes", "Tu perfil, copias de seguridad y conexiones") : `
     <header class="topbar">
       ${homeBtn()}
       <h1 class="page-h">Ajustes</h1>
-    </header>
+    </header>`}
 
     ${isStandalone() ? "" : `
     <section class="card">

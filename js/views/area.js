@@ -3,12 +3,14 @@
 import { AREAS, levelFromXp } from "../game.js";
 import { int } from "../ui.js";
 import { icon } from "../icons.js";
+import { isDesk, deskHeader } from "../desk.js";
 
 export const homeBtn = () => `<a class="icon-btn home-btn" href="#resumen" aria-label="Volver al inicio">${icon.home}</a>`;
 
-export function areaHeader(state, key) {
+export function areaHeader(state, key, { sub = "", actions = "" } = {}) {
   const a = AREAS[key];
   const lv = levelFromXp(state.game.areaXp[key] || 0);
+  if (isDesk()) return deskHeader(a.name, `${sub ? `${sub} · ` : ""}nivel ${lv.level}, te faltan ${int(lv.need - lv.into)} XP`, actions);
   return `
     <header class="area-head" style="--c:${a.color}">
       <div class="row">

@@ -1,6 +1,8 @@
 // Hábitos y deporte: hábitos con rachas, gimnasio, fútbol, cuerpo y bienestar.
 
 import { areaHeader } from "./area.js";
+import { isDesk, tile, bar } from "../desk.js";
+import { STEPS_HABIT_ID } from "../inbox.js";
 import { esc, openSheet, toast } from "../ui.js";
 import { icon } from "../icons.js";
 import { iso, addDays, parseISO } from "../stats.js";
@@ -36,6 +38,25 @@ export function render(state) {
   const sl = state.habits.sleep.find(x => x.date === today);
   const md = state.habits.mood.find(x => x.date === today);
 
+  if (isDesk()) {
+    const st = state.habits.habits.find(h => h.id === STEPS_HABIT_ID && !h.archived);
+    const steps = st ? habitValue(state, st, today) : 0;
+    const goal = st?.target || 10000;
+    const left = ht.length - doneN;
+    return `
+    ${areaHeader(state, "hab", { sub: !ht.length ? "Hoy no toca ningún hábito" : left ? `${left} ${left === 1 ? "hábito pendiente" : "hábitos pendientes"} hoy` : "Todo hecho hoy",
+      actions: `<button class="btn primary" type="button" data-act="daylog">Registro de hoy</button>` })}
+    <div class="tiles">
+      ${tile({ cls: "wine", ico: icon.hab, value: ht.length ? `${doneN} de ${ht.length}` : "—", label: "hábitos de hoy", extra: bar(ht.length ? doneN / ht.length * 100 : 0, "#fff") })}
+      ${tile({ color: "var(--hab)", ico: icon.dumbbell, tag: `${sp.weekFutbol} de fútbol`, value: sp.weekGym, label: "gimnasio esta semana" })}
+      ${tile({ color: "var(--fin)", ico: icon.bolt, tag: st ? `${Math.round(steps / goal * 100)}%` : "", value: st ? new Intl.NumberFormat("es-ES", { useGrouping: "always" }).format(steps) : "—", label: st ? "pasos hoy" : "pasos (sin datos)",
+        extra: st ? bar(steps / goal * 100, "var(--fin)") : "" })}
+      ${tile({ color: "var(--cyan)", ico: icon.clock, tag: md ? MOODS[md.value] : "", value: sl ? `${num(sl.hours)} h` : "—", label: "sueño" })}
+    </div>
+    <div class="chips" role="tablist">${Object.entries(TABS).map(([k, l]) =>
+      `<button type="button" role="tab" class="chip" data-act="tab" data-tab="${k}" aria-selected="${ui.tab === k}">${l}</button>`).join("")}</div>
+    <div class="d-content">${({ habitos: habitosTab, rutina: rutinaTab, gym: gymTab, cuerpo: cuerpoTab, nutricion: nutricionTab, pasos: pasosTab, bienestar: bienestarTab })[ui.tab](state)}</div>`;
+  }
   return `
     ${areaHeader(state, "hab")}
 

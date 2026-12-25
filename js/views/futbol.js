@@ -1,6 +1,7 @@
 // Área Fútbol: temporada, partidos, entrenos y estadísticas.
 
 import { areaHeader } from "./area.js";
+import { isDesk, tile } from "../desk.js";
 import { esc, int, openSheet, closeSheet, toast } from "../ui.js";
 import { getState } from "../state.js";
 import { icon } from "../icons.js";
@@ -47,8 +48,14 @@ export function render(state) {
   const list = seasons(state, today, ui.team);
   if (ui.season == null || !list.includes(ui.season)) ui.season = seasonOf(today);
   const i = list.indexOf(ui.season);
+  const desk = isDesk();
+  const head = desk ? areaHeader(state, "fut", { sub: `Temporada ${seasonLabel(ui.season)}`, actions: `
+      <button class="btn" type="button" data-act="new-training">${icon.plus} Entreno</button>
+      <button class="btn primary" type="button" data-act="new-match">${icon.ball} Nuevo partido</button>` }) + deskTiles(state)
+    : areaHeader(state, "fut");
   return `
-    ${areaHeader(state, "fut")}
+    ${head}
+    <div class="${desk ? "d-tools" : "duo-a"}">
     <div class="team-bar" role="tablist" aria-label="Equipo">
       <button type="button" role="tab" class="team-opt" data-act="team" data-team="" aria-selected="${!ui.team}">Los dos</button>
       ${Object.entries(TEAMS).map(([k, l]) => `<button type="button" role="tab" class="team-opt" data-act="team" data-team="${k}" data-t="${k}" aria-selected="${ui.team === k}">${l}</button>`).join("")}
@@ -60,14 +67,21 @@ export function render(state) {
     </div>
     <div class="chips" role="tablist">${Object.entries(TABS).map(([k, l]) =>
       `<button type="button" role="tab" class="chip" data-act="tab" data-tab="${k}" aria-selected="${ui.tab === k}">${l}</button>`).join("")}</div>
-    ${duo(({ temporada: temporadaTab, partidos: partidosTab, entrenos: entrenosTab, stats: statsTab })[ui.tab](state, today))}`;
+    </div>
+    ${desk ? `<div class="d-content d-fut">${({ temporada: temporadaTab, partidos: partidosTab, entrenos: entrenosTab, stats: statsTab })[ui.tab](state, today)}</div>`
+      : ({ temporada: temporadaTab, partidos: partidosTab, entrenos: entrenosTab, stats: statsTab })[ui.tab](state, today)}`;
 }
 
-/** En pantalla ancha, la tarjeta destacada a un lado y el resto al otro */
-function duo(html) {
-  if (!html.startsWith('<section class="card wine">')) return html;
-  const cut = html.indexOf("</section>") + "</section>".length;
-  return `<div class="duo"><div class="duo-a">${html.slice(0, cut)}</div><div class="duo-b">${html.slice(cut)}</div></div>`;
+/** Ordenador: las cifras de la temporada en cuatro casillas */
+function deskTiles(state) {
+  const ms = matchesOf(state, ui.season, ui.team), s = matchStats(ms);
+  const decided = s.V + s.E + s.D;
+  return `<div class="tiles">
+    ${tile({ cls: "wine", ico: icon.ball, tag: decided ? `${s.V} V · ${s.E} E · ${s.D} D` : "", value: decided ? `${Math.round(s.V / decided * 100)} %` : "—", label: "victorias" })}
+    ${tile({ color: "var(--fut)", ico: icon.clock, tag: `${int(s.minutes)}'`, value: s.played, label: s.played === 1 ? "partido jugado" : "partidos jugados" })}
+    ${tile({ color: "var(--fin)", ico: icon.bolt, tag: `${s.assists} asist.`, value: s.goals, label: s.goals === 1 ? "gol" : "goles" })}
+    ${tile({ color: "var(--agenda)", ico: icon.trophy, value: s.rating != null ? num1(s.rating) : "—", label: "nota media" })}
+  </div>`;
 }
 
 const addBtns = `<div class="btn-row">

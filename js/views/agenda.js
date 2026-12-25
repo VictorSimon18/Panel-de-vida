@@ -1,6 +1,7 @@
 // Agenda y tareas: lista de tareas agrupada, calendario mensual y exportación al Calendario.
 
 import { areaHeader } from "./area.js";
+import { isDesk, tile } from "../desk.js";
 import { esc, toast } from "../ui.js";
 import { icon } from "../icons.js";
 import { iso, parseISO } from "../stats.js";
@@ -45,6 +46,21 @@ function eventRow(e) {
 
 export function render(state) {
   const sum = agendaSummary(state);
+  if (isDesk()) return `
+    ${areaHeader(state, "ag", { sub: sum.overdue ? `${sum.overdue} ${sum.overdue === 1 ? "tarea atrasada" : "tareas atrasadas"}` : sum.today ? `${sum.today} para hoy` : "Día despejado", actions: `
+      <button class="btn" type="button" data-act="export">${icon.ag} Exportar al iPhone</button>
+      <button class="btn" type="button" data-act="new-event">${icon.clock} Evento</button>
+      <button class="btn primary" type="button" data-act="new-task">${icon.plus} Tarea</button>` })}
+    <div class="tiles">
+      ${tile({ cls: "wine", ico: icon.clock, value: sum.overdue, label: "atrasadas" })}
+      ${tile({ color: "var(--agenda)", ico: icon.ag, value: sum.today, label: "para hoy" })}
+      ${tile({ color: "var(--fut)", ico: icon.ag, value: sum.week, label: "esta semana" })}
+      ${tile({ color: "var(--fin)", ico: icon.check, value: sum.doneToday, label: "hechas hoy" })}
+    </div>
+    <div class="d-row d-main">
+      <div class="d-stack">${tareasTab(state)}</div>
+      <div class="d-stack">${calendarioTab(state)}</div>
+    </div>`;
   return `
     ${areaHeader(state, "ag")}
 

@@ -59,8 +59,8 @@ export function ring(pct, color, { size = 44, stroke = 5, label = "" } = {}) {
 }
 
 /** Gráfico de área con puntos [{ label, value }]. El eje Y se ajusta al rango de los datos. */
-export function areaChart(points, { color = "#7fcf9b", format = v => v, id = "ac" } = {}) {
-  const w = 330, h = 136, pad = { l: 8, r: 8, t: 24, b: 22 };
+export function areaChart(points, { color = "#7fcf9b", format = v => v, id = "ac", width = 330, height = 136 } = {}) {
+  const w = width, h = height, pad = { l: 8, r: 8, t: 24, b: 22 };
   const iw = w - pad.l - pad.r, ih = h - pad.t - pad.b;
   const vals = points.map(p => p.value);
   let lo = Math.min(...vals), hi = Math.max(...vals);

@@ -13,6 +13,7 @@ import { ensureRoutine, progressionDue, applyProgression } from "./routine.js";
 import { paintSyncStatus, askConflict } from "./views/sync-ui.js";
 import { requestPersistence } from "./db.js";
 import { toast, closeSheet } from "./ui.js";
+import { DESK } from "./desk.js";
 import * as resumen from "./views/resumen.js";
 import * as finanzas from "./views/finanzas.js";
 import * as futbol from "./views/futbol.js";
@@ -90,6 +91,8 @@ async function start() {
     if (!silent) { xpPop(gained); celebrate(events); }
   });
   render();
+  // al pasar de ventana estrecha a ancha (o al revés) cambia la distribución
+  DESK.addEventListener("change", () => render());
   requestPersistence();
   initShortcuts();
   // Sincronización cifrada con GitHub (si está configurada en este dispositivo)

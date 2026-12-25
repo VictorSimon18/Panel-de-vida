@@ -1,6 +1,7 @@
 // Finanzas: saldo, movimientos, gastos por categoría, fijos, metas y cuentas.
 
 import { areaHeader } from "./area.js";
+import { isDesk, tile, spark } from "../desk.js";
 import { getState, update } from "../state.js";
 import { esc, money, toast, confirmSheet } from "../ui.js";
 import { icon } from "../icons.js";
@@ -13,7 +14,7 @@ import { openTxForm, openAccountForm, openRecurringForm, openGoalForm, openContr
 
 // Estado de la pantalla (no se guarda): pestaña, mes visible y categoría desplegada
 // acc: cuenta elegida en la tarjeta de saldo (null = saldo total)
-const ui = { tab: "movs", ym: iso().slice(0, 7), open: null, acc: null, q: "", qLimit: 50 };
+const ui = { tab: "movs", ym: iso().slice(0, 7), open: null, acc: null, q: "", qLimit: 50, range: 6 };
 const TABS = { movs: "Movimientos", gastos: "Gastos", fijos: "Fijos", metas: "Metas", cuentas: "Cuentas" };
 
 registerQuickAction("money", () => openTxForm());
@@ -46,6 +47,7 @@ export function render(state) {
   const acc = ui.acc && fin.accounts.find(a => a.id === ui.acc);
   const cardSum = acc ? monthSummary(state, ui.ym, acc.id) : sum;
   const hist = balanceHistory(state, ui.ym, 6, acc?.id);
+  if (isDesk()) return deskRender(state, sum, cardSum, acc, isCurrent);
 
   return `
     ${areaHeader(state, "fin")}
@@ -81,6 +83,60 @@ export function render(state) {
 
     ${({ movs: movsTab, gastos: gastosTab, fijos: fijosTab, metas: metasTab, cuentas: cuentasTab })[ui.tab](state, sum)}
     </div></div>`;
+}
+
+// ---------- Ordenador: cifras arriba, gráfica a lo ancho, y lista junto al gasto por categoría
+function deskRender(state, sum, cardSum, acc, isCurrent) {
+  const fin = state.finance;
+  const months = [...Array(6)].map((_, i) => monthSummary(state, shiftMonth(ui.ym, i - 5), acc?.id));
+  const prev = months[4];
+  const vs = (now, before) => {
+    if (!before) return "";
+    const d = Math.round((Math.abs(now) - Math.abs(before)) / Math.abs(before) * 100);
+    const name = monthLabel(shiftMonth(ui.ym, -1)).split(" ")[0].slice(0, 3).toLowerCase();
+    return d ? `${d > 0 ? "+" : "−"}${Math.abs(d)} % vs ${name}` : `igual que ${name}`;
+  };
+  const hist = balanceHistory(state, ui.ym, ui.range, acc?.id);
+  const grew = hist[hist.length - 1].value - hist[0].value;
+  const seg = (items, label) => `<div class="d-seg" role="group" aria-label="${label}">${items}</div>`;
+  const accSeg = fin.accounts.length > 1 ? seg([["", "Total"], ...fin.accounts.map(a => [a.id, a.name])].map(([id, n]) =>
+    `<button type="button" data-act="acc" data-id="${id}" aria-pressed="${(acc?.id || "") === id}">${esc(n)}</button>`).join(""), "Ver saldo de") : "";
+  const actions = `${accSeg}
+    ${fin.accounts.length > 1 ? `<button class="btn" type="button" data-act="transfer">⇄ Transferir</button>` : ""}
+    <button class="btn primary" type="button" data-act="new-tx">${icon.plus} Nuevo movimiento</button>`;
+  const content = ({ movs: movsTab, gastos: gastosTab, fijos: fijosTab, metas: metasTab, cuentas: cuentasTab })[ui.tab](state, sum);
+
+  return `
+    ${areaHeader(state, "fin", { sub: monthLabel(ui.ym), actions })}
+    <div class="tiles">
+      ${tile({ cls: "wine", ico: icon.fin, value: money(acc ? accountBalance(state, acc.id) : totalBalance(state)),
+        label: acc ? `Saldo de ${esc(acc.name)}` : `Saldo total · ${fin.accounts.length} ${fin.accounts.length === 1 ? "cuenta" : "cuentas"}`, extra: spark(hist.slice(-6).map(x => x.value)) })}
+      ${tile({ color: "var(--fin)", ico: icon.plus, tag: vs(cardSum.income, prev.income), value: signed(cardSum.income), label: "Ingresos del mes", extra: spark(months.map(m => m.income)) })}
+      ${tile({ color: "var(--hab)", ico: icon.fin, tag: vs(cardSum.expense, prev.expense), value: money(cardSum.expense), label: "Gastos del mes", extra: spark(months.map(m => -m.expense)) })}
+      ${tile({ color: "var(--agenda)", ico: icon.bolt, tag: cardSum.income > 0 && cardSum.net > 0 ? `${Math.round(cardSum.net / cardSum.income * 100)} % ahorrado` : "",
+        value: signed(cardSum.net), label: cardSum.transfers ? `Balance · transferencias ${signed(cardSum.transfers)}` : "Balance del mes", extra: spark(months.map(m => m.net)) })}
+    </div>
+    <section class="card d-chart">
+      <div class="d-bar">
+        <div><h2 class="card-h">Saldo a final de mes</h2>
+          <small>${grew >= 0 ? "Has sumado" : "Has restado"} ${money(Math.abs(grew))} en ${ui.range} meses</small></div>
+        <div class="d-seg">
+          <button type="button" data-act="month" data-n="-1" aria-label="Mes anterior">‹</button>
+          <span>${monthLabel(ui.ym)}</span>
+          <button type="button" data-act="month" data-n="1" aria-label="Mes siguiente"${isCurrent ? " disabled" : ""}>›</button>
+        </div>
+        ${seg([6, 12].map(n => `<button type="button" data-act="range" data-n="${n}" aria-pressed="${ui.range === n}">${n} meses</button>`).join(""), "Periodo")}
+      </div>
+      ${areaChart(hist, { color: "#ff8fa8", format: v => money(v).replace(/,\d\d €$/, " €"), id: "bal", width: 940, height: 220 })}
+    </section>
+    <div class="d-row ${ui.tab === "gastos" ? "d-one" : "d-main"}">
+      <div class="d-stack">
+        <div class="chips" role="tablist">${Object.entries(TABS).map(([k, l]) =>
+          `<button type="button" role="tab" class="chip" data-act="tab" data-tab="${k}" aria-selected="${ui.tab === k}">${l}</button>`).join("")}</div>
+        ${content}
+      </div>
+      ${ui.tab === "gastos" ? "" : `<div class="d-stack">${catsCard(state, sum)}</div>`}
+    </div>`;
 }
 
 // ---------- Movimientos del mes, agrupados por día
@@ -284,6 +340,7 @@ export function mount(root, _state, signal) {
       case "tab": ui.tab = b.dataset.tab; ui.open = null; rerender(); break;
       case "acc": ui.acc = id || null; rerender(); break;
       case "month": ui.ym = shiftMonth(ui.ym, Number(b.dataset.n)); rerender(); break;
+      case "range": ui.range = Number(b.dataset.n); rerender(); break;
       case "open-cat": ui.open = ui.open === id ? null : id; rerender(); break;
       case "new-tx": openTxForm(); break;
       case "edit-tx": openTxForm({ id }); break;

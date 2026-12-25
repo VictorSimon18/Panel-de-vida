@@ -9,6 +9,7 @@ import { todayItems, money, week, streak, iso, parseISO } from "../stats.js";
 import { weightTrend } from "../trends.js";
 import { balanceHistory } from "../finance.js";
 import { openQuickAdd } from "../quickadd.js";
+import { isDesk, deskHeader, spark, tile, bar } from "../desk.js";
 import { showHabTab } from "./habitos.js";
 import { STEPS_HABIT_ID } from "../inbox.js";
 import { habitsToday, habitValue, setHabitValue, AUTO_LABEL } from "../habits.js";
@@ -29,12 +30,9 @@ export function render(state) {
   const g = state.game;
   const lv = levelFromXp(g.xp);
   const days = streak(state);
+  if (isDesk()) return deskRender(state, lv, days);
 
   return `
-    <header class="desk-greeting">
-      <h1>${greeting()}, ${esc(state.profile.alias)}<span>${longDate()}</span></h1>
-      <div class="streak${days ? "" : " off"}" title="Días seguidos apuntando algo">${icon.flame}<span class="num">${days} ${days === 1 ? "día" : "días"}</span></div>
-    </header>
     <header class="topbar">
       <a class="logo" href="#resumen" aria-label="Resumen">${avatar(state)}</a>
       <div class="who"><div class="hello">${greeting()},</div><div class="alias">${esc(state.profile.alias)}</div></div>
@@ -70,6 +68,53 @@ export function render(state) {
     ${moneyCard(state)}
     </div>
     </div>`;
+}
+
+// ---------- Ordenador: ventana con tarjeta principal, fecha, cifras y tres columnas
+function deskRender(state, lv, days) {
+  const { pending } = todayItems(state);
+  const day = longDate();
+  return `
+    ${deskHeader(`${greeting()}, ${esc(state.profile.alias)}`,
+      `${day.charAt(0).toUpperCase() + day.slice(1)} · ${pending.length ? `${pending.length} ${pending.length === 1 ? "cosa pendiente" : "cosas pendientes"} hoy` : "nada pendiente hoy"}`,
+      `<a class="btn" href="#logros">Ver logros</a><button class="btn primary" type="button" data-act="quick">${icon.plus} Nuevo</button>`)}
+    ${banners(state)}
+    ${monthlyBanner(state)}
+    ${weeklyBanner(state)}
+    <div class="d-row d-main">
+      ${heroCard(state, lv, days)}
+      ${todayCard(state)}
+    </div>
+    ${tiles(state)}
+    <div class="d-row d-three">
+      ${habitsCard(state)}
+      ${moneyCard(state, true)}
+      ${areasCard(state)}
+    </div>
+    <div class="d-row d-two">
+      ${weekCard(state)}
+      ${diaryCard(state)}
+    </div>`;
+}
+
+function areasCard(state) {
+  return `<section class="card d-areas">
+    <h2 class="card-h">Tus áreas<span class="spacer"></span><a href="#logros">Logros</a></h2>
+    ${Object.values(AREAS).map(a => {
+      const al = levelFromXp(state.game.areaXp[a.key] || 0);
+      return `<a href="#${a.route}" style="--c:${a.color}"><span><b>${a.short}</b><em>Nv. ${al.level}</em></span>${bar(al.pct, a.color)}</a>`;
+    }).join("")}
+  </section>`;
+}
+
+/** Los siete días de la semana en curso, con hoy marcado */
+function weekStrip() {
+  const now = new Date();
+  const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - (now.getDay() + 6) % 7);
+  return `<div class="d-week">${["L", "M", "X", "J", "V", "S", "D"].map((l, i) => {
+    const d = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + i);
+    return `<span${iso(d) === iso(now) ? ' class="on"' : ""}><small>${l}</small>${d.getDate()}</span>`;
+  }).join("")}</div>`;
 }
 
 function banners(state) {
@@ -120,20 +165,6 @@ function heroCard(state, lv, days) {
 }
 
 // ---------- Mosaico: saldo, pasos, hábitos y peso
-function spark(values) {
-  if (values.length < 2) return "";
-  const lo = Math.min(...values), hi = Math.max(...values), span = hi - lo || 1;
-  const pts = values.map((v, i) => `${(i / (values.length - 1) * 100).toFixed(1)},${(20 - (v - lo) / span * 18).toFixed(1)}`).join(" ");
-  return `<svg class="spark" viewBox="0 0 100 22" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pts}" vector-effect="non-scaling-stroke"/></svg>`;
-}
-
-const tile = ({ cls = "", href, go = "", color, ico, tag = "", value, label, extra = "" }) => `
-  <a class="tile ${cls}" href="${href}"${go ? ` data-go="${go}"` : ""} style="${color ? `--c:${color}` : ""}">
-    <span class="tile-ic">${ico}</span>${tag ? `<span class="tile-tag num">${tag}</span>` : ""}
-    <b class="num">${value}</b><small>${label}</small>${extra}
-  </a>`;
-const bar = (pct, color) => `<span class="hb-track" style="--c:${color}"><i style="width:${Math.min(100, pct)}%"></i></span>`;
-
 function tiles(state) {
   const today = iso();
   const m = money(state);
@@ -165,7 +196,7 @@ function tiles(state) {
 function todayCard(state) {
   const { pending, done, total } = todayItems(state);
   const now = new Date();
-  const dateBlock = `<div class="today-date"><b class="num">${now.getDate()}</b><span>${new Intl.DateTimeFormat("es-ES", { weekday: "long" }).format(now)} · ${monthName(now)}</span></div>`;
+  const dateBlock = `<div class="today-date"><b class="num">${now.getDate()}</b><span>${new Intl.DateTimeFormat("es-ES", { weekday: "long" }).format(now)} · ${monthName(now)}</span></div>${isDesk() ? weekStrip() : ""}`;
   const header = `<h2 class="card-h"><span class="h-dot" style="--c:var(--agenda)"></span>Hoy<span class="spacer"></span>${total ? `<span class="count num">${done.length}/${total}</span>` : ""}<a href="#agenda">Agenda</a></h2>`;
   if (!total) return `<section class="card today">${header}${dateBlock}<div class="empty">Nada pendiente para hoy.<br>Pulsa <b>+</b> para añadir una tarea o un evento.</div></section>`;
 
@@ -200,7 +231,7 @@ function habitsCard(state) {
     </button>`).join("")}</div></section>`;
 }
 
-function moneyCard(state) {
+function moneyCard(state, onlyList = false) {
   const m = money(state);
   const header = `<h2 class="card-h"><span class="h-dot" style="--c:var(--fin)"></span>Dinero<span class="spacer"></span><a href="#finanzas">Ver</a></h2>`;
   if (!m.hasAccounts) return `<section class="card">${header}<div class="money-big num">${eur(0)}</div><div class="empty">Crea tus cuentas en <b>Finanzas</b> para ver aquí el saldo y tus últimos movimientos.</div></section>`;
@@ -210,14 +241,16 @@ function moneyCard(state) {
   const last = fin.transactions.filter(t => !(t.transferId && t.amount > 0))
     .sort((a, b) => b.date.localeCompare(a.date) || String(b.id).localeCompare(String(a.id))).slice(0, 5);
   const next = m.upcoming[0];
-  return `<section class="card">${header}
+  return `<section class="card">
+    ${onlyList ? `<h2 class="card-h">Últimos movimientos<span class="spacer"></span><a href="#finanzas">Ver</a></h2>` : `${header}
     <div class="money-big num">${eur(m.total)}</div>
     <div class="money-sub">Saldo total de tus ${fin.accounts.length} ${fin.accounts.length === 1 ? "cuenta" : "cuentas"}</div>
     <div class="split">
       <div><small>Ingresado en ${monthName()}</small><b class="num pos">+${eur(m.income)}</b></div>
       <div><small>Gastado en ${monthName()}</small><b class="num neg">${eur(m.expense)}</b></div>
     </div>
-    <h3 class="card-h" style="margin-top:14px">Últimos movimientos</h3>
+`}
+    ${onlyList ? "" : `<h3 class="card-h" style="margin-top:14px">Últimos movimientos</h3>`}
     ${last.length ? `<div class="list tight">${last.map(t => t.transferId ? `
       <button class="item tap" type="button" data-tx="${t.id}">
         <span class="cat-ico" style="--c:var(--cyan)">⇄</span>

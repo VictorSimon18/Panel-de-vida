@@ -4,6 +4,7 @@ import { AREAS, ACHIEVEMENTS, TITLES, XP_RULES, levelFromXp, titleFor, computeXP
 import { esc, int } from "../ui.js";
 import { icon } from "../icons.js";
 import { homeBtn } from "./area.js";
+import { isDesk, deskHeader } from "../desk.js";
 
 const AREA_LABEL = { all: "General", ...Object.fromEntries(Object.values(AREAS).map(a => [a.key, a.name])) };
 const AREA_COLOR = { all: "#7cc4e4", ...Object.fromEntries(Object.values(AREAS).map(a => [a.key, a.hex])) };
@@ -29,11 +30,12 @@ export function render(state) {
   };
 
   return `
+    ${isDesk() ? deskHeader("Logros", `${unlocked.size} de ${ACHIEVEMENTS.length} desbloqueados · ${int(total)} XP en total`, "") : `
     <header class="topbar">
       ${homeBtn()}
       <h1 class="page-h">Logros</h1>
       <span class="count-pill num">${unlocked.size}/${ACHIEVEMENTS.length}</span>
-    </header>
+    </header>`}
 
     <div class="duo"><div class="duo-a">
     <section class="card player wine">

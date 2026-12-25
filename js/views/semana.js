@@ -9,6 +9,7 @@ import { homeBtn } from "./area.js";
 import { weekSummary, weekHasData, lastWeekStart, monthRecap, monthHasData, lastMonth, shiftYm } from "../trends.js";
 import { catLabel } from "../finance.js";
 import { entryRow, viewEntry } from "./diario.js";
+import { isDesk, deskHeader } from "../desk.js";
 
 // ws: semana visible (lunes AAAA-MM-DD; null = la pasada) · ym: mes visible (null = el pasado) · mode: qué se ve
 const ui = { ws: null, ym: null, mode: "semana" };
@@ -111,10 +112,11 @@ export const closeWeekly = ws => update(s => { s.settings.weeklySeen = ws; });
 export function render(state) {
   const today = iso();
   const head = `
+    ${isDesk() ? deskHeader("Semanas y meses", "Cómo te ha ido, semana a semana y mes a mes") : `
     <header class="topbar">
       ${homeBtn()}
       <h1 class="page-h">Semanas y meses</h1>
-    </header>
+    </header>`}
     <div class="chips" role="tablist">
       <button type="button" role="tab" class="chip" data-act="mode" data-mode="semana" aria-selected="${ui.mode === "semana"}">Semana</button>
       <button type="button" role="tab" class="chip" data-act="mode" data-mode="mes" aria-selected="${ui.mode === "mes"}">Mes</button>

@@ -5,6 +5,7 @@ import { esc, openSheet, closeSheet, toast, confirmSheet, uid } from "../ui.js";
 import { icon } from "../icons.js";
 import { iso, parseISO } from "../stats.js";
 import { homeBtn } from "./area.js";
+import { isDesk, deskHeader } from "../desk.js";
 import { MOODS, MOOD_COLOR } from "../sport.js";
 import { moodPicker } from "./habitos-forms.js";
 import { entryOf, moodOf, hasContent, diaryStreak, onThisDay, searchDiary, allTags } from "../diary.js";
@@ -49,10 +50,11 @@ export function render(state) {
   const mem = onThisDay(state, today);
   const e = entryOf(state, today);
   return `
+    ${isDesk() ? deskHeader("Diario", `${total} ${total === 1 ? "entrada" : "entradas"} · ${st.current} ${st.current === 1 ? "día seguido" : "días seguidos"}`, `<button class="btn primary" type="button" data-act="write-today">${icon.plus} ${hasContent(e) ? "Editar hoy" : "Escribir hoy"}</button>`) : `
     <header class="topbar">
       ${homeBtn()}
       <h1 class="page-h">Diario</h1>
-    </header>
+    </header>`}
 
     <div class="duo"><div class="duo-a">
     <section class="card wine">
