@@ -128,7 +128,7 @@ function deskRender(state, sum, cardSum, acc, isCurrent) {
         </div>
         ${seg([6, 12].map(n => `<button type="button" data-act="range" data-n="${n}" aria-pressed="${ui.range === n}">${n} meses</button>`).join(""), "Periodo")}
       </div>
-      ${areaChart(hist, { color: "#ff8fa8", format: v => money(v).replace(/,\d\d €$/, " €"), id: "bal", width: 940, height: 220 })}
+      ${areaChart(hist, { color: "#ff8fa8", format: v => money(v).replace(/,\d\d €$/, " €"), id: "bal", width: Math.min(1440, Math.max(680, innerWidth - 350)), height: 230 })}
     </section>
     <div class="d-row ${ui.tab === "gastos" ? "d-one" : "d-main"}">
       <div class="d-stack">
