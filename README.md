@@ -128,7 +128,7 @@ Si apuntas el gimnasio en **Hevy**, el panel importa tus entrenos con todos sus 
 - **Importes:** valen `12,50`, `1.234,56` o `12.5`.
 - **Importar del banco** (pestaña *Movimientos*): elige el archivo de movimientos descargado de tu banco (Excel `.xlsx` o CSV). Se lee en el propio dispositivo, sin enviarlo a ningún sitio.
   - **Vista previa:** separa los movimientos **nuevos**, los que **puede que ya estén** (desmarcados) y los **ya apuntados**. Eliges cuáles entran y su categoría, o los conviertes en transferencia a otra cuenta. No se guarda nada hasta pulsar *Importar*.
-  - **Sin duplicados:** un movimiento cuenta como ya apuntado si está en la misma cuenta con el mismo importe y hasta 3 días de diferencia (10 en los fijos mensuales y anuales). Puedes importar el mismo archivo varias veces.
+  - **Sin duplicados:** un movimiento cuenta como ya apuntado si está en la misma cuenta con el mismo importe y una fecha cercana: desde 5 días antes de la del banco hasta 2 después (10 días en los fijos mensuales y anuales). Puedes importar el mismo archivo varias veces.
   - **Fijos:** si el banco ya ha cobrado un fijo pendiente, se apunta como ese fijo y no se repite.
   - **Categorías:** usa la que elegiste otras veces para el mismo concepto; si no la hay, la deduce del nombre del comercio.
   - **Saldo:** si el archivo trae el saldo, lo compara con el de la app y permite corregir el saldo inicial.
