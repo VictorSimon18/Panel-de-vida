@@ -7,8 +7,8 @@ const r1 = n => Math.round(n * 10) / 10;
  * Barras semanales con línea superpuesta opcional.
  * bars/line: arrays de 7 valores (null = sin dato). today: índice del día actual (0 = lunes).
  */
-export function weekChart({ bars, line, labels, today = -1, barColor = "#7ea6f0", lineColor = "#7cc4e4", max, unit = "h" }) {
-  const w = 330, h = 140, pad = { l: 24, r: 8, t: 12, b: 22 };
+export function weekChart({ bars, line, labels, today = -1, barColor = "#7ea6f0", lineColor = "#7cc4e4", max, unit = "h", w = 330, h = 140 }) {
+  const pad = { l: 24, r: 8, t: 12, b: 22 };
   const iw = w - pad.l - pad.r, ih = h - pad.t - pad.b;
   const all = [...bars, ...(line || [])].filter(v => v != null);
   const top = max ?? Math.max(4, Math.ceil(Math.max(0, ...all) / 2) * 2);

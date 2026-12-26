@@ -56,7 +56,10 @@ function render({ scrollTop = false } = {}) {
   viewEl.dataset.route = name;
   document.body.dataset.area = route.area || "";   // color del área para toda la interfaz
   renderSidebar(getState(), name);
+  // las listas con desplazamiento propio (Resumen en ordenador) no saltan arriba al marcar algo
+  const lists = changed ? [] : [...viewEl.querySelectorAll(".list")].map(l => l.scrollTop);
   viewEl.innerHTML = route.view.render(getState());
+  if (lists.some(Boolean)) viewEl.querySelectorAll(".list").forEach((l, i) => { l.scrollTop = lists[i] || 0; });
   mountCtl?.abort();
   mountCtl = new AbortController();
   route.view.mount?.(viewEl, getState(), mountCtl.signal);
