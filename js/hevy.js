@@ -7,8 +7,8 @@
 
 const MONTHS = { jan: 1, ene: 1, feb: 2, mar: 3, apr: 4, abr: 4, may: 5, jun: 6, jul: 7, aug: 8, ago: 8, sep: 9, sept: 9, set: 9, oct: 10, nov: 11, dec: 12, dic: 12 };
 
-/** CSV con comillas, comas y saltos de línea dentro de campos */
-export function parseCSV(text) {
+/** CSV con comillas, separadores y saltos de línea dentro de campos */
+export function parseCSV(text, sep = ",") {
   const rows = [];
   let row = [], field = "", q = false;
   text = text.replace(/^﻿/, "");
@@ -18,7 +18,7 @@ export function parseCSV(text) {
       if (c === '"') { if (text[i + 1] === '"') { field += '"'; i++; } else q = false; }
       else field += c;
     } else if (c === '"') q = true;
-    else if (c === ",") { row.push(field); field = ""; }
+    else if (c === sep) { row.push(field); field = ""; }
     else if (c === "\n" || c === "\r") {
       if (c === "\r" && text[i + 1] === "\n") i++;
       row.push(field); field = "";

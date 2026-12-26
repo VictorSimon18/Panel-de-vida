@@ -883,3 +883,20 @@ body:has(#rt-run) .sheet-backdrop, body:has(#rt-run) .sheet { z-index: 90; }
 .rt-edit-row .rt-edit-inc + .rt-edit-inc { grid-column: 2 / -1; }
 .rt-inc { color: var(--fin); }
 .card.rt-up { border-color: color-mix(in srgb, var(--fin) 35%, transparent); }
+
+/* Finanzas: vista previa al importar movimientos del banco */
+.bank-sheet { gap: 12px; }
+.bank-h { margin: 6px 0 0; font-size: 14px; font-weight: 700; }
+.bank-h .num, .bank-done summary .num { color: var(--muted); font-weight: 500; }
+.bank-row { display: grid; gap: 8px; padding: 12px; border: 1px solid var(--glass-line); border-radius: var(--r-md); background: var(--glass); min-width: 0; }
+.bank-row.is-off .bank-main :is(.t, b), .bank-row.is-off select { opacity: .5; }
+.bank-main { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: center; font-size: 14px; }
+.bank-main input { width: 20px; height: 20px; accent-color: var(--area); }
+.bank-main .t { overflow-wrap: anywhere; }
+.bank-main small { display: block; color: var(--muted); font-size: var(--fs-sm); }
+.bank-main b { white-space: nowrap; }
+.bank-done summary { padding: 8px 0; font-size: 14px; font-weight: 700; cursor: pointer; }
+.sheet .bank-warn { color: var(--warn); }
+#bank-balance:empty { display: none; }
+#bank-balance .switch-row { margin-top: 8px; }
+.bank-actions { position: sticky; bottom: calc(-20px - var(--safe-bottom)); margin: 0 -16px calc(-20px - var(--safe-bottom)); padding: 12px 16px calc(20px + var(--safe-bottom)); background: #17181b; border-top: 1px solid var(--line-soft); }

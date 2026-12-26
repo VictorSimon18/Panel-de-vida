@@ -7,7 +7,7 @@ import { seg, field } from "../forms.js";
 import { ACCOUNT_TYPES, FREQS, parseAmount, amountInput, applyRecurring, accountBalance, catById } from "../finance.js";
 
 // ---------- Piezas comunes
-function categoryOptions(state, kind, selected) {
+export function categoryOptions(state, kind, selected) {
   const cats = state.finance.categories.filter(c => c.kind === kind);
   return cats.filter(c => !c.parentId).map(p => {
     const subs = cats.filter(c => c.parentId === p.id);
@@ -16,7 +16,7 @@ function categoryOptions(state, kind, selected) {
     return `<optgroup label="${esc(p.name)}"><option value="${p.id}"${p.id === selected ? " selected" : ""}>${esc(p.name)} (general)</option>${subs.map(opt).join("")}</optgroup>`;
   }).join("");
 }
-const accountOptions = (state, selected, exclude) => state.finance.accounts
+export const accountOptions = (state, selected, exclude) => state.finance.accounts
   .filter(a => a.id !== exclude)
   .map(a => `<option value="${a.id}"${a.id === selected ? " selected" : ""}>${esc(a.name)}</option>`).join("");
 

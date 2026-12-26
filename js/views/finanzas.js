@@ -10,6 +10,7 @@ import { areaChart, ring } from "../charts.js";
 import { registerQuickAction } from "../quickadd.js";
 import { chargedInPeriod, chargeRecurringNow, nextAfterCharge } from "../finance.js";
 import { ACCOUNT_TYPES, FREQS, accountBalance, totalBalance, monthSummary, balanceHistory, catLabel, catColor } from "../finance.js";
+import { bankButton, mountBankImport } from "./banco-ui.js";
 import { openTxForm, openAccountForm, openRecurringForm, openGoalForm, openContribute, openCategories } from "./finanzas-forms.js";
 
 // Estado de la pantalla (no se guarda): pestaña, mes visible y categoría desplegada
@@ -146,7 +147,7 @@ function movsTab(state) {
   const txs = fin.transactions
     .filter(t => t.date.startsWith(ui.ym) && !(t.transferId && t.amount > 0))
     .sort((a, b) => b.date.localeCompare(a.date));
-  const add = `<div class="btn-row"><button class="btn primary" type="button" data-act="new-tx">${icon.plus} Nuevo movimiento</button></div>`;
+  const add = `<div class="btn-row"><button class="btn primary" type="button" data-act="new-tx">${icon.plus} Nuevo movimiento</button>${bankButton()}</div>`;
   if (!txs.length) return `<section class="card">${add}<div class="empty">No hay movimientos en ${monthLabel(ui.ym).toLowerCase()}.</div></section>`;
 
   const days = new Map();
@@ -357,6 +358,7 @@ export function mount(root, _state, signal) {
       case "q-more": ui.qLimit += 50; paintSearch(root); break;
     }
   }, { signal });
+  mountBankImport(root, signal);
   root.querySelector("#exp-search")?.addEventListener("input", e => {
     ui.q = e.target.value; ui.qLimit = 50;
     paintSearch(root);

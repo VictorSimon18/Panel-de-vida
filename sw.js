@@ -1,7 +1,7 @@
 // Service worker: guarda la app en caché para que funcione sin conexión.
 // IMPORTANTE: sube VERSION cada vez que publiques cambios, para que el iPhone descargue la nueva versión.
 
-const VERSION = "v0.29.0";
+const VERSION = "v0.30.0";
 const CACHE = `panel-de-vida-${VERSION}`;
 
 const FILES = [
@@ -36,6 +36,8 @@ const FILES = [
   "js/stats.js",
   "js/demo.js",
   "js/finance.js",
+  "js/bank.js",
+  "js/bankfile.js",
   "js/forms.js",
   "js/habits.js",
   "js/sport.js",
@@ -45,6 +47,7 @@ const FILES = [
   "js/views/resumen.js",
   "js/views/finanzas.js",
   "js/views/finanzas-forms.js",
+  "js/views/banco-ui.js",
   "js/views/futbol.js",
   "js/views/futbol-forms.js",
   "js/futbol.js",

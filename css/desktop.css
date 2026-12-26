@@ -162,7 +162,7 @@ kbd {
   .d-bar > :first-child { margin-right: auto; }
   .d-bar small { color: var(--muted); }
   .d-chart .chart { width: 100%; height: auto; margin-top: 8px; }
-  .d-stack .btn-row:has(> [data-act="new-tx"]:only-child) { display: none; }
+  .d-stack .btn-row > [data-act="new-tx"] { display: none; }
 
   /* ---------- Fútbol: los botones y las cifras ya están arriba ---------- */
   .d-fut .btn-row:has(> [data-act="new-match"]) { display: none; }
@@ -185,6 +185,7 @@ kbd {
     animation: modalIn .18s ease-out;
   }
   .sheet .grabber { display: none; }
+  .bank-actions { bottom: -26px; margin: 0 -26px -26px; padding: 14px 26px 22px; }
   @keyframes modalIn { from { opacity: 0; transform: translate(-50%, -48%) scale(.98); } to { opacity: 1; transform: translate(-50%, -50%); } }
   .celebrate-banner { bottom: 28px; left: calc(50% + var(--side-w) / 2); }
 }
