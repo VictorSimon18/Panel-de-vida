@@ -70,7 +70,7 @@ export function render(state) {
     </div>`;
 }
 
-// ---------- Ordenador: todo a la vista sin bajar; las filas se reparten el alto de la ventana (ver desktop.css)
+// ---------- Ordenador: las cuatro cifras mandan y el nivel va en una franja al pie. Todo a la vista sin bajar; las filas se reparten el alto de la ventana (ver desktop.css)
 function deskRender(state, lv, days) {
   const { pending } = todayItems(state);
   const day = longDate();
@@ -81,22 +81,18 @@ function deskRender(state, lv, days) {
     ${banners(state)}
     ${monthlyBanner(state)}
     ${weeklyBanner(state)}
-    <div class="d-row d-main">
-      <div class="d-stack">
-        ${heroCard(state, lv, days)}
-        ${tiles(state)}
-      </div>
-      ${todayCard(state)}
-    </div>
+    ${tiles(state)}
     <div class="d-row d-three">
+      ${todayCard(state)}
       ${habitsCard(state)}
       ${moneyCard(state, true)}
-      ${areasCard(state)}
     </div>
     <div class="d-row d-two">
       ${weekCard(state)}
       ${diaryCard(state)}
-    </div>`;
+      ${areasCard(state)}
+    </div>
+    ${heroCard(state, lv, days)}`;
 }
 
 function areasCard(state) {
@@ -277,7 +273,7 @@ function weekCard(state) {
       <div><b class="num" style="color:var(--cyan)">${w.avgSleep != null ? num1(w.avgSleep) + " h" : "—"}</b><small>sueño medio</small></div>
       <div><b class="num" style="color:var(--hab)">${w.workouts}</b><small>entrenos</small></div>
     </div>
-    ${weekChart({ bars: w.hours, line: w.sleep, labels: w.labels, today: w.todayIdx, ...(isDesk() ? { w: 400, h: 110 } : {}) })}
+    ${weekChart({ bars: w.hours, line: w.sleep, labels: w.labels, today: w.todayIdx, ...(isDesk() ? { w: 350, h: 110 } : {}) })}
     <div class="legend"><span style="--c:var(--fut)">Horas de deporte</span><span style="--c:var(--cyan)">Horas de sueño</span></div>
   </section>`;
 }
