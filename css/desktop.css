@@ -336,3 +336,115 @@ kbd {
   .view[data-route="resumen"] .d-row > .card { padding-inline: 14px; }
   .view[data-route="resumen"] .d-row .card-h { font-size: 13px; white-space: nowrap; }
 }
+
+/* ---------- Hábitos: Rutina, Nutrición y Pasos caben enteras en la ventana ----------
+   Las tarjetas se reparten el alto que queda y la gráfica llena lo que sobra en la suya (fitChart).
+   El min-height es el tope: en ventanas más bajas la página vuelve a bajar. */
+@media (min-width: 1024px) {
+  /* en ventanas bajas se encogen la cabecera y las cifras, igual en todas las pestañas */
+  .view[data-route="habitos"] { padding-top: clamp(14px, 2.6vh, 24px); }
+  .view[data-route="habitos"] .d-head h1 { font-size: clamp(24px, 3.3vh, 30px); }
+  .view[data-route="habitos"] .tiles .tile { min-height: clamp(106px, 14.8vh, 134px); }
+
+  .view:has(> .d-fit) { display: flex; flex-direction: column; align-items: stretch; padding-bottom: clamp(14px, 2.6vh, 24px); }
+  .view:has(> .d-fit) > * { flex: none; }
+  .view > .d-fit { flex: 1 1 0; min-height: 344px; align-items: stretch; grid-template: minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1.3fr) minmax(0, 1.05fr); }
+  .view > .d-fit.d-nutricion { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, 1.15fr); }
+  .view > .d-fit.d-rutina { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); }
+  .view > .d-fit.d-rutina:has(> .rt-up) { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr); }
+  .view > .d-fit.d-pasos:not(:has(> :nth-child(3))) { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); }
+  .view > .d-fit:has(> .card:only-child) { display: block; }
+
+  .d-fit .card { display: flex; flex-direction: column; min-height: 0; padding: clamp(14px, 2.2vh, 20px) 20px; }
+  .d-fit .card > * { flex: none; }
+  .d-fit .card > .list { flex: 1 1 0; min-height: 0; overflow-y: auto; }
+  .view > .d-fit > .d-stack { grid-column: auto; min-height: 0; }
+  .d-fit > .d-stack > .card:first-child { flex: 1 1 0; }
+  .d-fit .card-h { justify-content: flex-start; white-space: nowrap; }
+  .d-fit .kv .num { white-space: nowrap; }
+  .d-fit .chart-fit { flex: 1 1 0; min-height: 0; margin-top: 10px; overflow: hidden; }
+  .d-fit .chart-fit > .chart { width: 100%; height: 100%; max-height: none; margin: 0; }
+
+  /* Pasos */
+  .d-pasos .week-stats ~ .list { flex: none; margin-top: auto !important; padding-top: 8px; }
+  .d-pasos > .card:nth-child(3) > .list { margin-top: 10px; }
+  .d-pasos > .card:nth-child(3) .item { flex: 1 1 0; min-height: 40px; max-height: 72px; padding-block: 2px; }
+  .d-pasos .item b, .d-pasos .item .t, .d-pasos .item small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .d-pasos .item b { flex: none; }
+
+  /* Nutrición: el reparto de macros, uno por línea; la tabla reparte sus filas en el alto que queda */
+  .d-nutricion .macro-split ~ .legend { flex: 1 1 0; min-height: 0; max-height: 150px; margin-top: 10px; flex-flow: column nowrap; justify-content: space-evenly; gap: 2px; font-size: 13.5px; }
+  .d-nutricion .nw-table { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; overflow-y: auto; }
+  .d-nutricion .nw-row { flex: 1 0 auto; max-height: 52px; align-items: center; padding-block: 3px; }
+  .d-nutricion .nw-row.head { flex: none; }
+  .d-nutricion .nw-row > span { white-space: nowrap; }
+
+  /* Rutina: los botones, en una fila al pie; con muchos ejercicios, dos columnas */
+  .d-rutina .card:has(> .rt-steps) { display: grid; grid-template: auto minmax(0, 1fr) auto auto / minmax(0, 1fr) auto; column-gap: 10px; }
+  .d-rutina .card:has(> .rt-steps) > :not(.btn) { grid-column: 1 / -1; }
+  .d-rutina .rt-steps { margin-top: 10px; }
+  .d-rutina .rt-steps ~ .hint { margin-top: 8px; }
+  .d-rutina .rt-steps ~ .btn { width: auto !important; min-height: 46px; margin-top: 10px !important; }
+  .d-rutina .rt-steps .item { flex: 1 0 auto; max-height: 76px; padding-block: 4px; }
+  .view .d-rutina .rt-steps.many { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(min-content, 76px); }
+  .d-rutina .rt-steps.many .item { max-height: none; }
+  .d-rutina .rt-steps.many .rt-kind-t { display: none; }
+  /* junto a la subida de la semana la columna es estrecha: una línea por ejercicio */
+  .view .d-rutina:has(> .rt-up) .rt-steps.many { grid-template-columns: minmax(0, 1fr); grid-auto-rows: minmax(26px, 60px); gap: 3px; }
+  .d-rutina:has(> .rt-up) .rt-steps.many .item { padding-block: 0; }
+  .d-rutina:has(> .rt-up) .rt-steps.many .t { display: flex; align-items: baseline; gap: 8px; white-space: nowrap; }
+  .d-rutina:has(> .rt-up) .rt-steps.many small { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .d-rutina:has(> .rt-up) .rt-steps.many .rt-n { width: 21px; height: 21px; font-size: 11px; }
+  .d-rutina .rt-cal { flex: 1 1 0; min-height: 0; max-height: 300px; margin-top: 12px; display: grid; grid-template: auto repeat(4, minmax(0, 1fr)) / repeat(7, minmax(0, 1fr)); gap: 5px; text-align: center; }
+  .rt-cal small { font-size: 11px; color: var(--dim); }
+  .rt-cal span { display: grid; place-items: center; border-radius: 9px; background: rgba(255, 255, 255, .055); color: var(--muted); font-size: 12.5px; line-height: 1; }
+  .rt-cal .on { background: var(--hab); color: #2a0b14; font-weight: 700; }
+  .rt-cal .today { box-shadow: inset 0 0 0 1.5px var(--fg); }
+  .rt-cal .next { opacity: .4; }
+  .d-rutina .rt-up .kv { padding: 7px 0; }
+  .d-rutina .rt-up > .btn { align-self: flex-start; }
+}
+/* ventanas bajas: menos aire en las cifras */
+@media (min-width: 1024px) and (max-height: 800px) {
+  .view[data-route="habitos"] .tiles .tile { padding-block: 10px; }
+  .view[data-route="habitos"] .tile-ic { width: 26px; height: 26px; margin-bottom: 6px; }
+  .view[data-route="habitos"] .tiles .tile > b { font-size: clamp(25px, 2.2vw, 34px); }
+  .view > .d-fit .rt-steps ~ .btn { min-height: 42px; }
+  .view > .d-fit .list { gap: 5px; }
+  .d-fit .nutri-hero { margin: 8px 0 10px; }
+  .d-nutricion .kv.big { font-size: 13.5px; }
+  /* con el aviso debajo solo caben dos semanas */
+  .d-stack:has(> :nth-child(2)) .rt-cal { grid-template-rows: auto repeat(2, minmax(0, 1fr)); }
+  .d-stack:has(> :nth-child(2)) .rt-cal span:nth-of-type(-n+14) { display: none; }
+}
+@media (min-width: 1024px) and (max-height: 700px) {
+  .view[data-route="habitos"] { --gap: 10px; }
+  .view[data-route="habitos"] .d-head .btn { padding-block: 7px; }
+  .view[data-route="habitos"] .tiles .tile { min-height: 92px; }
+  .d-nutricion .kv.big { padding-block: 5px; margin-top: 4px; }
+  .d-nutricion .nw-row { padding-block: 1px; }
+  .d-pasos > .card:nth-child(3) .item { min-height: 38px; }
+  .d-pasos > .card:nth-child(3) .item small { margin-top: 0; }
+  /* el nombre y su detalle, en la misma línea */
+  .d-rutina .rt-steps:not(.many) .t { display: flex; align-items: baseline; gap: 10px; }
+}
+/* ventanas estrechas: las tres columnas, con menos adornos */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .view > .d-fit.d-pasos:has(> :nth-child(3)) { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr) minmax(0, 1.2fr); }
+  .d-fit .kv, .d-nutricion .kv.big { font-size: 13px; gap: 8px; }
+  .d-fit .kv .num { white-space: normal; text-align: right; }
+  .d-pasos .item b small { font-size: 10.5px; }
+  .d-pasos .item b { letter-spacing: -.02em; }
+  .d-fit .card { padding-inline: 14px; }
+  .d-fit .card-h .muted { display: none; }
+  .d-fit .card-h { gap: 4px; font-size: 12.5px; }
+  .d-fit .card-h .btn.small { padding-inline: 6px; font-size: 10.5px; }
+  .d-pasos > .card:nth-child(3) .item { padding-inline: 9px; gap: 6px; font-size: 12.5px; }
+  .d-pasos > .card:nth-child(3) .item small { font-size: 11px; }
+  .d-fit .nutri-hero { gap: 10px; }
+  .d-fit .nutri-hero .t > b { font-size: 18px; }
+  .d-fit .week-stats b { font-size: 16px; }
+  .d-nutricion .nw-table { font-size: 12px; }
+  .d-nutricion .nw-row { gap: 4px; }
+  .d-nutricion .nw-row small { display: none; }
+}

@@ -6,7 +6,7 @@ import { STEPS_HABIT_ID } from "../inbox.js";
 import { esc, openSheet, toast } from "../ui.js";
 import { icon } from "../icons.js";
 import { iso, addDays, parseISO } from "../stats.js";
-import { heatmap, stackChart, ring } from "../charts.js";
+import { heatmap, stackChart, ring, mountFitCharts } from "../charts.js";
 import { registerQuickAction } from "../quickadd.js";
 import { update, getState } from "../state.js";
 import { freqText, habitValue, setHabitValue, streaks, dayLevel, heatDays, habitsToday, isScheduled, isDone, AUTO_LABEL } from "../habits.js";
@@ -20,6 +20,7 @@ import { openWorkoutForm, openRoutineForm, openBodyForm, openWellbeingForm, open
 
 const ui = { tab: "habitos", archived: false, gymView: "entrenos", gymMonths: 3, recQuery: "" };
 const TABS = { habitos: "Hábitos", rutina: "Rutina", gym: "Gimnasio", cuerpo: "Cuerpo", nutricion: "Nutrición", pasos: "Pasos", bienestar: "Bienestar" };
+const FIT = ["rutina", "nutricion", "pasos"];   // en el ordenador caben enteras en la ventana
 const num = n => new Intl.NumberFormat("es-ES", { maximumFractionDigits: 1, useGrouping: "always" }).format(n);
 const shortDate = s => new Intl.DateTimeFormat("es-ES", { day: "numeric", month: "short" }).format(parseISO(s)).replace(".", "");
 const dayName = s => { const t = new Intl.DateTimeFormat("es-ES", { weekday: "short", day: "numeric", month: "short" }).format(parseISO(s)).replace(/\./g, ""); return t[0].toUpperCase() + t.slice(1); };
@@ -55,7 +56,7 @@ export function render(state) {
     </div>
     <div class="chips" role="tablist">${Object.entries(TABS).map(([k, l]) =>
       `<button type="button" role="tab" class="chip" data-act="tab" data-tab="${k}" aria-selected="${ui.tab === k}">${l}</button>`).join("")}</div>
-    <div class="d-content">${({ habitos: habitosTab, rutina: rutinaTab, gym: gymTab, cuerpo: cuerpoTab, nutricion: nutricionTab, pasos: pasosTab, bienestar: bienestarTab })[ui.tab](state)}</div>`;
+    <div class="d-content${FIT.includes(ui.tab) ? ` d-fit d-${ui.tab}` : ""}">${({ habitos: habitosTab, rutina: rutinaTab, gym: gymTab, cuerpo: cuerpoTab, nutricion: nutricionTab, pasos: pasosTab, bienestar: bienestarTab })[ui.tab](state)}</div>`;
   }
   return `
     ${areaHeader(state, "hab")}
@@ -301,6 +302,8 @@ export function mount(root, _state, signal) {
       case "edit-wb": openWellbeingForm(b.dataset.date); break;
     }
   }, { signal });
+
+  mountFitCharts(root, signal);
 
   // que la pestaña elegida se vea en la fila de pestañas (en el móvil no caben todas)
   const chips = root.querySelector(".chips"), sel = chips?.querySelector('[aria-selected="true"]');

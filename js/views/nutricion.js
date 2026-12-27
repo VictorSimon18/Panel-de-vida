@@ -5,7 +5,8 @@ import { esc, int, openSheet, closeSheet, toast, confirmSheet, uid } from "../ui
 import { parseAmount } from "../finance.js";
 import { iso, addDays, parseISO } from "../stats.js";
 import { seg, field } from "../forms.js";
-import { ring, stackChart } from "../charts.js";
+import { ring, stackChart, fitChart } from "../charts.js";
+import { isDesk } from "../desk.js";
 import { meets } from "../habits.js";
 import { nutriWeightCard } from "./tendencia.js";
 
@@ -65,6 +66,7 @@ export function nutricionTab(state) {
   const kHabit = state.habits.habits.find(h => h.id === KCAL_HABIT && !h.archived);
   const inGoal = kHabit ? days.slice(-8, -1).filter(d => byDay.get(d) && meets(kHabit, byDay.get(d).kcal, d, today)).length : null;
 
+  const chart = size => stackChart(days.map((d, i) => ({ label: String(parseISO(d).getDate()), values: [byDay.get(d)?.kcal || 0], highlight: i === 13 })), { colors: ["#e0b467"], unit: "kcal", labelEvery: 2, goal: goals.kcal || null, ...size });
   const evo = `<section class="card">
     <h2 class="card-h">Últimos 14 días<span class="spacer"></span><button class="btn small" type="button" data-act="nutri-edit">Editar día</button><button class="btn small" type="button" data-act="nutri-goals">Objetivos</button></h2>
     <div class="week-stats">
@@ -72,7 +74,7 @@ export function nutricionTab(state) {
       <div><b class="num" style="color:var(--hab)">${avg("protein") != null ? int(avg("protein")) + " g" : "—"}</b><small>proteína de media</small></div>
       <div><b class="num">${inGoal != null ? `${inGoal}/7` : "—"}</b><small>días en objetivo</small></div>
     </div>
-    ${stackChart(days.map((d, i) => ({ label: String(parseISO(d).getDate()), values: [byDay.get(d)?.kcal || 0], highlight: i === 13 })), { colors: ["#e0b467"], unit: "kcal", labelEvery: 2, goal: goals.kcal || null })}
+    ${isDesk() ? fitChart("nutricion", chart) : chart()}
     <div class="legend"><span style="--c:var(--agenda)">Calorías al día</span>${goals.kcal ? `<span style="--c:#ececee">Objetivo ${int(goals.kcal)} kcal</span>` : ""}</div>
   </section>`;
 

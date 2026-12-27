@@ -3,7 +3,8 @@
 import { getState, update } from "../state.js";
 import { esc, openSheet, closeSheet, toast, confirmSheet, uid } from "../ui.js";
 import { icon } from "../icons.js";
-import { iso, addDays, parseISO } from "../stats.js";
+import { isDesk } from "../desk.js";
+import { iso, addDays, parseISO, weekStart } from "../stats.js";
 import { seg } from "../forms.js";
 import { streaks } from "../habits.js";
 import { ROUTINE_HABIT, routineSecs, fmtClock, fmtDuration, stepText, completeRoutine, doneOn, hasProgression, weekProgress, undoProgression, PROGRESS_DAYS } from "../routine.js";
@@ -43,16 +44,23 @@ export function rutinaTab(state) {
   const days = Array.from({ length: 14 }, (_, i) => iso(addDays(parseISO(today), i - 13)));
   const total = (state.habits.routineLog || []).length;
   const prog = hasProgression(r), wp = weekProgress(state, today);
-  return `${progressNotice(state)}<section class="card">
+  const notice = progressNotice(state);
+  const hoy = `<section class="card">
     <h2 class="card-h"><span class="h-dot" style="--c:var(--hab)"></span>Rutina de hoy<span class="spacer"></span>
       ${done.length ? `<span class="tag" style="--c:var(--fin)">Hecha · ${time(done.at(-1).at)}</span>` : `<span class="tag" style="--c:var(--agenda)">Pendiente</span>`}</h2>
-    <div class="list rt-steps">${r.steps.map((s, i) => `
-      <div class="item"><span class="rt-n num">${i + 1}</span><span class="t">${esc(s.name)}<small>${s.kind === "time" ? "Por tiempo" : "Repeticiones"}${incText(s) ? ` · <span class="rt-inc">${incText(s)}</span>` : ""}</small></span><b class="num">${stepText(s)}</b></div>`).join("")}</div>
+    <div class="list rt-steps${r.steps.length > 4 ? " many" : ""}">${r.steps.map((s, i) => `
+      <div class="item"><span class="rt-n num">${i + 1}</span><span class="t">${esc(s.name)}<small><span class="rt-kind-t">${s.kind === "time" ? "Por tiempo" : "Repeticiones"}${incText(s) ? " · " : ""}</span>${incText(s) ? `<span class="rt-inc">${incText(s)}</span>` : ""}</small></span><b class="num">${stepText(s)}</b></div>`).join("")}</div>
     <p class="hint">${r.rest ? `${r.rest} s de descanso entre ejercicios · ` : "Sin descanso · "}unos ${fmtDuration(routineSecs(r))} en total</p>
     <button class="btn primary rt-start" type="button" data-act="rt-start">${icon.bolt} ${done.length ? "Repetir rutina" : "Empezar"}</button>
     <button class="btn" type="button" data-act="rt-edit" style="width:100%;margin-top:8px">Editar rutina</button>
-  </section>
-  <section class="card">
+  </section>`;
+  // ordenador: las 4 últimas semanas en forma de calendario; móvil: los 14 últimos días en fila
+  const cal = Array.from({ length: 28 }, (_, i) => iso(addDays(weekStart(parseISO(today)), i - 21)));
+  const dayGrid = isDesk()
+    ? `<div class="rt-cal">${["L", "M", "X", "J", "V", "S", "D"].map(l => `<small>${l}</small>`).join("")}${cal.map(d =>
+        `<span class="num${logDays.has(d) ? " on" : ""}${d === today ? " today" : ""}${d > today ? " next" : ""}" title="${d}">${parseISO(d).getDate()}</span>`).join("")}</div>`
+    : `<div class="rt-days">${days.map(d => `<span class="${logDays.has(d) ? "on" : ""}${d === today ? " today" : ""}" title="${d}"><i></i><small>${parseISO(d).getDate()}</small></span>`).join("")}</div>`;
+  const constancia = `<section class="card">
     <h2 class="card-h">Constancia</h2>
     <div class="week-stats">
       <div><b class="num" style="color:var(--hab)">${st.current}</b><small>${st.current === 1 ? "día seguido" : "días seguidos"}</small></div>
@@ -62,8 +70,12 @@ export function rutinaTab(state) {
     ${prog ? `<div class="kv big"><span>Para subir el lunes</span><b class="num" style="color:${wp.ok ? "var(--fin)" : "var(--fg)"}">${wp.days} de ${wp.need} días${wp.ok ? " ✓" : ""}</b></div>
     <p class="hint" style="margin-top:6px">${wp.ok ? "Conseguido: el lunes suben los ejercicios que tienen subida." : `Te ${wp.left === 1 ? "falta 1 día" : `faltan ${wp.left} días`} esta semana para que el lunes suba.`}</p>`
       : `<p class="hint" style="margin-top:10px">¿Quieres que vaya subiendo sola? En <b>Editar rutina</b> pon a cada ejercicio cuánto sube por semana.</p>`}
-    <div class="rt-days">${days.map(d => `<span class="${logDays.has(d) ? "on" : ""}${d === today ? " today" : ""}" title="${d}"><i></i><small>${parseISO(d).getDate()}</small></span>`).join("")}</div>
+    ${dayGrid}
   </section>`;
+  // ordenador: la rutina a la izquierda; la subida de la semana en su columna y el aviso corto bajo la constancia
+  if (isDesk()) return notice.includes("rt-up") ? hoy + constancia + notice : `${hoy}<div class="d-stack">${constancia}${notice}</div>`;
+  return `${notice}${hoy}
+  ${constancia}`;
 }
 
 // ---------- Editor

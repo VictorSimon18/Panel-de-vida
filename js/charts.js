@@ -91,13 +91,13 @@ export function areaChart(points, { color = "#7fcf9b", format = v => v, id = "ac
  * Barras apiladas. points: [{ label, values: [a, b, …] | null, highlight }]
  * (null = día futuro, sin barra). colors: un color por serie, de abajo arriba.
  */
-export function stackChart(points, { colors = ["#7ea6f0", "#7cc4e4"], unit = "h", id = "sc", labelEvery = 1, goal = null } = {}) {
+export function stackChart(points, { colors = ["#7ea6f0", "#7cc4e4"], unit = "h", id = "sc", labelEvery = 1, goal = null, w = 330, h = 140 } = {}) {
   const totals = points.map(p => p.values ? p.values.reduce((s, v) => s + (v || 0), 0) : 0);
   const peak = Math.max(0, ...totals, goal ? goal * 1.08 : 0);
   // escala «redonda»: 4, 6, 8… para horas; 500, 1000… para cifras grandes como calorías
   const stepR = peak > 100 ? 500 : 2;
   const top = Math.max(stepR === 2 ? 4 : 1000, Math.ceil(peak / stepR) * stepR);
-  const w = 330, h = 140, pad = { l: top >= 1000 ? 32 : 24, r: 6, t: 12, b: 22 };
+  const pad = { l: top >= 10000 ? 38 : top >= 1000 ? 32 : 24, r: 6, t: 12, b: 22 };
   const iw = w - pad.l - pad.r, ih = h - pad.t - pad.b;
   const y = v => pad.t + ih - (v / top) * ih;
   const slot = iw / points.length, bw = Math.min(26, slot * .56);
@@ -123,13 +123,34 @@ export function stackChart(points, { colors = ["#7ea6f0", "#7cc4e4"], unit = "h"
     } else if (p.values) {
       g += `<rect x="${x0}" y="${r1(y(0) - 2)}" width="${r1(bw)}" height="2" rx="1" fill="rgba(255,255,255,.1)"/>`;
     }
-    if (i % labelEvery === 0 || p.highlight) g += `<text x="${r1(cx(i))}" y="${h - 6}" font-size="10" text-anchor="middle" fill="${p.highlight ? "#ececee" : "#8b9099"}" font-weight="${p.highlight ? 700 : 500}">${p.label}</text>`;
+    const crowded = slot < 16 && points[i + 1]?.highlight;   // sin sitio junto a la etiqueta de hoy
+    if ((i % labelEvery === 0 && !crowded) || p.highlight) g += `<text x="${r1(cx(i))}" y="${h - 6}" font-size="10" text-anchor="middle" fill="${p.highlight ? "#ececee" : "#8b9099"}" font-weight="${p.highlight ? 700 : 500}">${p.label}</text>`;
   });
   if (goal) {
     g += `<line x1="${pad.l}" x2="${w - pad.r}" y1="${r1(y(goal))}" y2="${r1(y(goal))}" stroke="#ececee" stroke-opacity=".55" stroke-dasharray="4 4"/>`;
     g += `<text x="${w - pad.r}" y="${r1(y(goal) - 4)}" font-size="9" fill="#8b9099" text-anchor="end">objetivo</text>`;
   }
   return `<svg class="chart" viewBox="0 0 ${w} ${h}" role="img" aria-label="Gráfico de barras">${g}</svg>`;
+}
+
+/**
+ * Gráfica que llena el hueco que le deja su tarjeta (vista de ordenador).
+ * draw({ w, h }) devuelve el SVG; se vuelve a dibujar al cambiar el tamaño de la ventana.
+ */
+const fits = new Map();
+export function fitChart(id, draw) {
+  fits.set(id, draw);
+  return `<div class="chart-fit" data-fit="${id}"></div>`;
+}
+const FIT_SCALE = 1.3;   // los textos de las gráficas miden 9-10: así se leen a 12-13 px
+export function mountFitCharts(root, signal) {
+  const els = root.querySelectorAll("[data-fit]");
+  if (!els.length) return;
+  const ro = new ResizeObserver(entries => entries.forEach(({ target, contentRect: r }) => {
+    if (r.width && r.height) target.innerHTML = fits.get(target.dataset.fit)({ w: Math.round(r.width / FIT_SCALE), h: Math.round(r.height / FIT_SCALE) });
+  }));
+  els.forEach(el => ro.observe(el));
+  signal.addEventListener("abort", () => ro.disconnect());
 }
 
 /**

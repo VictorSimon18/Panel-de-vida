@@ -5,7 +5,8 @@ import { update } from "../state.js";
 import { esc, int, openSheet, closeSheet, toast } from "../ui.js";
 import { iso, addDays, parseISO } from "../stats.js";
 import { field } from "../forms.js";
-import { ring, stackChart } from "../charts.js";
+import { ring, stackChart, fitChart } from "../charts.js";
+import { isDesk } from "../desk.js";
 import { habitValue, streaks } from "../habits.js";
 import { STEPS_HABIT_ID } from "../inbox.js";
 
@@ -37,6 +38,13 @@ export function pasosTab(state) {
   const all = [...logged].map(d => [d, steps(d)]).sort((a, b) => b[1] - a[1]);
   const best = all[0];
 
+  const desk = isDesk();
+  // en el ordenador va en la tarjeta de hoy, para que la gráfica aproveche el alto
+  const marks = `<div class="list" style="margin-top:8px">
+      ${best ? `<div class="kv"><span>Mejor día</span><span class="num">${int(best[1])} pasos · ${dayName(best[0])}</span></div>` : ""}
+      <div class="kv"><span>Mejor racha</span><span class="num">${st.best} ${st.best === 1 ? "día" : "días"}</span></div>
+    </div>`;
+
   const hoy = `<section class="card">
     <h2 class="card-h"><span class="h-dot" style="--c:var(--hab)"></span>Hoy<span class="spacer"></span>${lastAt ? `<small class="muted">Salud · ${time(lastAt)}</small>` : ""}<button class="btn small" type="button" data-act="steps-goal">Objetivo</button></h2>
     <div class="nutri-hero">
@@ -49,9 +57,11 @@ export function pasosTab(state) {
       <div><b class="num" style="color:var(--hab)">${st.current}</b><small>${st.current === 1 ? "día" : "días"} de racha</small></div>
     </div>
     ${!logged.has(today) ? `<p class="hint">Hoy aún no han llegado pasos. Se actualizan con el atajo a las 14:00, 18:00 y 23:45.</p>` : ""}
+    ${desk ? marks : ""}
   </section>`;
 
   const days = Array.from({ length: 14 }, (_, i) => iso(addDays(parseISO(today), i - 13)));
+  const chart = size => stackChart(days.map((d, i) => ({ label: String(parseISO(d).getDate()), values: [steps(d)], highlight: i === 13 })), { colors: ["#e88fb4"], unit: "pasos", labelEvery: 2, goal, ...size });
   const evo = `<section class="card">
     <h2 class="card-h">Últimos 14 días</h2>
     <div class="week-stats">
@@ -59,12 +69,9 @@ export function pasosTab(state) {
       <div><b class="num">${avg30 != null ? int(avg30) : "—"}</b><small>media 30 días</small></div>
       <div><b class="num" style="color:var(--fin)">${tot30 ? `${hit30}/${tot30}` : "—"}</b><small>días con objetivo (30)</small></div>
     </div>
-    ${stackChart(days.map((d, i) => ({ label: String(parseISO(d).getDate()), values: [steps(d)], highlight: i === 13 })), { colors: ["#e88fb4"], unit: "pasos", labelEvery: 2, goal })}
+    ${desk ? fitChart("pasos", chart) : chart()}
     <div class="legend"><span style="--c:var(--hab)">Pasos al día</span><span style="--c:#ececee">Objetivo ${int(goal)}</span></div>
-    <div class="list" style="margin-top:8px">
-      ${best ? `<div class="kv"><span>Mejor día</span><span class="num">${int(best[1])} pasos · ${dayName(best[0])}</span></div>` : ""}
-      <div class="kv"><span>Mejor racha</span><span class="num">${st.best} ${st.best === 1 ? "día" : "días"}</span></div>
-    </div>
+    ${desk ? "" : marks}
   </section>`;
 
   // meses (los 6 últimos con datos)
@@ -80,7 +87,7 @@ export function pasosTab(state) {
   const meses = mlist.length ? `<section class="card">
     <h2 class="card-h">Por meses</h2>
     <div class="list">${mlist.map(([ym, m]) => `
-      <div class="item"><span class="t">${mName(ym)}<small>${m.days} ${m.days === 1 ? "día" : "días"} · objetivo ${m.hit} ${m.hit === 1 ? "vez" : "veces"}${m.km ? ` · ${km1(m.km)}` : ""}</small></span>
+      <div class="item"><span class="t">${mName(ym)}<small>${desk ? `objetivo ${m.hit}/${m.days} días` : `${m.days} ${m.days === 1 ? "día" : "días"} · objetivo ${m.hit} ${m.hit === 1 ? "vez" : "veces"}`}${m.km ? ` · ${desk ? `${int(m.km)} km` : km1(m.km)}` : ""}</small></span>
       <b class="num">${int(m.steps / m.days)}<small class="muted" style="font-weight:500"> /día</small></b></div>`).join("")}</div>
   </section>` : "";
 
