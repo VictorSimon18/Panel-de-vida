@@ -390,6 +390,32 @@ kbd {
   .sheet .body-log-list > .item { flex: none; border: 0; border-radius: 13px; padding: 9px 12px; background: rgba(255, 255, 255, .055); }
   .sheet .body-log-list > .item:hover { background: rgba(255, 255, 255, .1); }
 
+  /* Gimnasio: entrenos del mes y últimos récords a la vez; el resto se abre en ventanas */
+  .view > .d-fit.d-gym { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .view > .d-fit.d-gym:has(> .gym-bar) { grid-template-rows: auto minmax(0, 1fr); }
+  .gym-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .gym-bar .spacer { flex: 1; }
+  .d-gym .card > .hint { margin-top: 6px; }
+  .d-gym .card > .btn { margin-top: 12px; min-height: 42px; }
+  .d-gym .card > .list { margin-top: 10px; gap: 6px; }
+  .view .d-gym .card .item { flex: none; min-height: 50px; padding-block: 4px; }
+  .d-gym .item .t { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .d-gym .item .t small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .d-gym .item b { flex: none; white-space: nowrap; }
+  .view .d-gym .list:is(.many, [data-fit-list]) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 50px; align-content: start; }
+  .view .d-gym .list.many { grid-auto-rows: minmax(38px, 50px); }
+  .view .d-gym .list[data-fit-list] { grid-auto-rows: minmax(44px, 54px); }
+  .view .d-gym .list:is(.many, [data-fit-list]) .item { min-height: 0; padding-block: 0; }
+  .d-gym :is(.many, [data-fit-list]) .item .t small { margin-top: 0; }
+  .d-gym [data-fit-list] { overflow: hidden !important; }
+  .d-gym .many :is(.cat-ico, .tag, .w-ex) { display: none; }
+  .sheet .pop-list, .sheet .pop-recs { margin: 12px 0; }
+  .sheet .pop-list, .sheet .pop-recs .list { max-height: 54vh; overflow-y: auto; }
+  .sheet :is(.pop-list, .pop-recs) .list { display: flex; flex-direction: column; gap: 6px; }
+  .sheet .pop-recs .list { margin-top: 10px; }
+  .sheet :is(.pop-list, .pop-recs) .item { flex: none; border: 0; border-radius: 13px; padding: 9px 12px; background: rgba(255, 255, 255, .055); }
+  .sheet :is(.pop-list, .pop-recs) .item:hover { background: rgba(255, 255, 255, .1); }
+
   /* Rutina: los botones, en una fila al pie; con muchos ejercicios, dos columnas */
   .d-rutina .card:has(> .rt-steps) { display: grid; grid-template: auto minmax(0, 1fr) auto auto / minmax(0, 1fr) auto; column-gap: 10px; }
   .d-rutina .card:has(> .rt-steps) > :not(.btn) { grid-column: 1 / -1; }
@@ -426,6 +452,10 @@ kbd {
   :is(.d-nutricion, .d-cuerpo) .kv.big { font-size: 13.5px; }
   .d-cuerpo .nw-row { padding-block: 0; }
   .d-cuerpo .kv.big { padding-block: 6px; margin-top: 6px; }
+  /* mes con muchos entrenos: una línea cada uno */
+  .view .d-gym .list.dense { grid-auto-rows: minmax(29px, 50px); gap: 5px 6px; }
+  .d-gym .dense .item .t { display: flex; align-items: baseline; gap: 8px; }
+  .d-gym .dense .item .t small { flex: 1 1 0; min-width: 0; }
   /* con el aviso debajo solo caben dos semanas */
   .d-stack:has(> :nth-child(2)) .rt-cal { grid-template-rows: auto repeat(2, minmax(0, 1fr)); }
   .d-stack:has(> :nth-child(2)) .rt-cal span:nth-of-type(-n+14) { display: none; }

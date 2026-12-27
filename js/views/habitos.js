@@ -20,7 +20,7 @@ import { openWorkoutForm, openRoutineForm, openBodyForm, openWellbeingForm, open
 
 const ui = { tab: "habitos", archived: false, gymView: "entrenos", gymMonths: 3, recQuery: "" };
 const TABS = { habitos: "Hábitos", rutina: "Rutina", gym: "Gimnasio", cuerpo: "Cuerpo", nutricion: "Nutrición", pasos: "Pasos", bienestar: "Bienestar" };
-const FIT = ["rutina", "cuerpo", "nutricion", "pasos"];   // en el ordenador caben enteras en la ventana
+const FIT = ["rutina", "gym", "cuerpo", "nutricion", "pasos"];   // en el ordenador caben enteras en la ventana
 const num = n => new Intl.NumberFormat("es-ES", { maximumFractionDigits: 1, useGrouping: "always" }).format(n);
 const shortDate = s => new Intl.DateTimeFormat("es-ES", { day: "numeric", month: "short" }).format(parseISO(s)).replace(".", "");
 const dayName = s => { const t = new Intl.DateTimeFormat("es-ES", { weekday: "short", day: "numeric", month: "short" }).format(parseISO(s)).replace(/\./g, ""); return t[0].toUpperCase() + t.slice(1); };
@@ -131,6 +131,7 @@ function gymTab(state) {
   const hevy = state.settings.gymSource === "hevy";
   const all = state.habits.workouts.filter(w => w.type === "gym").sort((a, b) => b.date.localeCompare(a.date));
   const recs = records(state);   // ya vienen ordenados por los más recientes
+  if (isDesk()) return gymDesk(state, all, recs, hevy);
   return `
     ${hevy ? "" : `<section class="card">
       <h2 class="card-h">Entrenar</h2>
@@ -146,55 +147,135 @@ function gymTab(state) {
     ${ui.gymView === "records" ? recordsZone(recs) : entrenosZone(state, all, hevy)}
     ${hevy || ui.gymView === "records" ? "" : `<section class="card">
       <h2 class="card-h">Rutinas<span class="spacer"></span><button class="btn small" type="button" data-act="new-routine">+ Nueva</button></h2>
-      ${routines.length ? `<div class="list">${routines.map(r => `
+      ${routineList(routines)}
+    </section>`}`;
+}
+
+const routineList = routines => routines.length ? `<div class="list">${routines.map(r => `
         <button class="item tap" type="button" data-act="edit-routine" data-id="${r.id}">
           <span class="t">${esc(r.name)}<small>${r.exercises.map(e => esc(e.name)).join(" · ")}</small></span>
           ${icon.chevron}
-        </button>`).join("")}</div>` : `<div class="empty">Crea rutinas (Torso, Pierna…) con sus ejercicios, series y repeticiones.</div>`}
-    </section>`}`;
+        </button>`).join("")}</div>` : `<div class="empty">Crea rutinas (Torso, Pierna…) con sus ejercicios, series y repeticiones.</div>`;
+
+// Ordenador: a la izquierda los entrenos del mes y a la derecha los últimos récords; lo demás, en ventanas
+function gymDesk(state, all, recs, hevy) {
+  const routines = state.habits.routines;
+  const bar = hevy ? "" : `<div class="gym-bar">
+    ${routines.map(r => `<button class="btn small" type="button" data-act="start-routine" data-id="${r.id}">${icon.dumbbell} ${esc(r.name)}</button>`).join("")}
+    <button class="btn small" type="button" data-act="start-free">${icon.plus} Entreno libre</button>
+    <span class="spacer"></span><button class="btn small" type="button" data-act="routines">Rutinas</button>
+  </div>`;
+  if (!all.length) return bar + entrenosZone(state, all, hevy) + recordsZone(recs);
+  // si este mes aún no hay ninguno, se ve el último mes con entrenos
+  const now = iso().slice(0, 7), month = all.some(w => w.date.startsWith(now)) ? now : all[0].date.slice(0, 7);
+  const list = all.filter(w => w.date.startsWith(month)), older = all.filter(w => w.date.slice(0, 7) < month).length;
+  return `${bar}<section class="card gym-month">
+    <h2 class="card-h">Entrenos de ${monthLabel(month).toLowerCase()}<span class="spacer"></span><small class="muted num">${monthTotals(list)}</small></h2>
+    ${month === now ? "" : `<p class="hint">Este mes aún no hay entrenos: estos son los últimos.</p>`}
+    <div class="list${list.length > 6 ? " many" : ""}${list.length > 12 ? " dense" : ""}">${list.map(w => workoutRow(state, w)).join("")}</div>
+    ${older ? `<button class="btn" type="button" data-act="gym-older">Ver meses anteriores · ${older} ${older === 1 ? "entreno" : "entrenos"}</button>` : ""}
+  </section>
+  ${!recs.length ? recordsZone(recs) : `<section class="card gym-recs">
+    <h2 class="card-h">Últimos récords<span class="spacer"></span><small class="muted">por fecha</small></h2>
+    <div class="list" data-fit-list>${byRecordDate(recs).slice(0, 40).map(recordRow).join("")}</div>
+    <button class="btn" type="button" data-act="gym-records">Ver todos los récords · ${recs.length} ${recs.length === 1 ? "ejercicio" : "ejercicios"}</button>
+  </section>`}`;
+}
+
+const byRecordDate = recs => [...recs].sort((a, b) => b.best.date.localeCompare(a.best.date));
+
+/** Las acciones de la vista también valen para las filas que se abren en una ventana */
+function openListSheet(html, handlers) {
+  const sheet = openSheet(`${html}<button class="btn" type="button" data-close>Cerrar</button>`);
+  sheet.addEventListener("click", e => {
+    const b = e.target.closest("[data-act]");
+    if (b) handlers[b.dataset.act]?.(b);
+  });
+  return sheet;
+}
+
+function openOlderWorkouts() {
+  const state = getState();
+  const all = state.habits.workouts.filter(w => w.type === "gym").sort((a, b) => b.date.localeCompare(a.date));
+  const now = iso().slice(0, 7), month = all.some(w => w.date.startsWith(now)) ? now : all[0]?.date.slice(0, 7);
+  openListSheet(`<h2>Meses anteriores</h2>
+    <div class="pop-list">${monthGroups(all.filter(w => w.date.slice(0, 7) < month)).map(([m, list]) => monthBlock(state, m, list)).join("")}</div>`,
+    { "view-workout": b => viewWorkout(getState(), b.dataset.id), "edit-workout": b => openWorkoutForm({ id: b.dataset.id }) });
+}
+
+function openAllRecords() {
+  ui.recQuery = "";
+  const sheet = openListSheet(`<h2>Todos los récords</h2>
+    <div class="pop-recs">${recordsBody(byRecordDate(records(getState())))}</div>`, { record: b => openRecordDetail(b.dataset.name) });
+  mountRecordSearch(sheet);
+}
+
+const openRoutines = () => openListSheet(`<h2>Rutinas</h2>
+    <button class="btn small" type="button" data-act="new-routine">+ Nueva</button>
+    <div class="pop-list">${routineList(getState().habits.routines)}</div>`,
+  { "new-routine": () => openRoutineForm(), "edit-routine": b => openRoutineForm(b.dataset.id) });
+
+/** Deja a la vista solo las filas que caben enteras en la lista */
+function mountFitList(root, signal) {
+  const el = root.querySelector("[data-fit-list]");
+  if (!el) return;
+  const ROW = 44, GAP = 6, MIN_COL = 235;
+  const ro = new ResizeObserver(([{ contentRect: r }]) => {
+    const cols = Math.max(1, Math.floor((r.width + GAP) / (MIN_COL + GAP))), rows = Math.max(1, Math.floor((r.height + GAP) / (ROW + GAP)));
+    el.style.gridTemplateColumns = `repeat(${cols}, minmax(0, 1fr))`;
+    [...el.children].forEach((x, i) => { x.hidden = i >= cols * rows; });
+  });
+  ro.observe(el);
+  signal.addEventListener("abort", () => ro.disconnect());
 }
 
 // Entrenos agrupados por mes, de más reciente a más antiguo
 function entrenosZone(state, all, hevy) {
   if (!all.length) return `<section class="card"><div class="empty">${hevy ? "Aún no hay entrenos." : "Aún no hay entrenos. Elige una rutina arriba para empezar."}<br>Si usas Hevy, importa tus entrenos en <a href="#ajustes">Ajustes → Hevy</a>.</div></section>`;
-  const routines = state.habits.routines;
-  const wname = w => w.title || routines.find(r => r.id === w.routineId)?.name || "Entreno libre";
-  const months = new Map();
-  all.forEach(w => { const m = w.date.slice(0, 7); if (!months.has(m)) months.set(m, []); months.get(m).push(w); });
-  const keys = [...months.keys()];
-  const shown = keys.slice(0, ui.gymMonths);
-  const mLabel = ym => { const t = new Intl.DateTimeFormat("es-ES", { month: "long", year: "numeric" }).format(parseISO(ym + "-01")); return t[0].toUpperCase() + t.slice(1); };
-  const exN = w => (w.exercises || []).length;
+  const months = monthGroups(all), shown = months.slice(0, ui.gymMonths), left = months.length - shown.length;
   return `<section class="card">
-    ${shown.map(m => {
-      const list = months.get(m);
-      const vol = list.reduce((a, w) => a + workoutVolume(w), 0);
-      return `<div class="day-h"><span>${mLabel(m)}</span><span class="num">${list.length} ${list.length === 1 ? "entreno" : "entrenos"} · ${num(vol / 1000)} t</span></div>
-      <div class="list tight">${list.map(w => `
-        <button class="item tap" type="button" data-act="${w.source === "hevy" ? "view-workout" : "edit-workout"}" data-id="${w.id}">
-          <span class="cat-ico" style="--c:var(--hab)"></span>
-          <span class="t">${esc(wname(w))}${w.source === "hevy" ? ` <span class="tag" style="--c:var(--cyan)">Hevy</span>` : ""}<small>${dayName(w.date)} · ${exN(w)} ${exN(w) === 1 ? "ejercicio" : "ejercicios"}${w.minutes ? ` · ${w.minutes} min` : ""}</small></span>
-          <b class="num">${num(workoutVolume(w) / 1000)} t</b>
-        </button>`).join("")}</div>`;
-    }).join("")}
-    ${keys.length > shown.length ? `<button class="btn small link-btn" type="button" data-act="gym-more">Ver más (${keys.length - shown.length} ${keys.length - shown.length === 1 ? "mes" : "meses"} anteriores)</button>` : ""}
+    ${shown.map(([m, list]) => monthBlock(state, m, list)).join("")}
+    ${left > 0 ? `<button class="btn small link-btn" type="button" data-act="gym-more">Ver más (${left} ${left === 1 ? "mes" : "meses"} anteriores)</button>` : ""}
     <p class="hint" style="margin-top:10px">t = toneladas movidas (peso × repeticiones).</p>
   </section>`;
+}
+
+/** [["2026-12", entrenos], …] en el mismo orden que la lista */
+function monthGroups(list) {
+  const months = new Map();
+  list.forEach(w => { const m = w.date.slice(0, 7); if (!months.has(m)) months.set(m, []); months.get(m).push(w); });
+  return [...months];
+}
+const monthLabel = ym => { const t = new Intl.DateTimeFormat("es-ES", { month: "long", year: "numeric" }).format(parseISO(ym + "-01")); return t[0].toUpperCase() + t.slice(1); };
+const monthTotals = list => `${list.length} ${list.length === 1 ? "entreno" : "entrenos"} · ${num(list.reduce((a, w) => a + workoutVolume(w), 0) / 1000)} t`;
+const monthBlock = (state, m, list) => `<div class="day-h"><span>${monthLabel(m)}</span><span class="num">${monthTotals(list)}</span></div>
+      <div class="list tight">${list.map(w => workoutRow(state, w)).join("")}</div>`;
+
+function workoutRow(state, w) {
+  const name = w.title || state.habits.routines.find(r => r.id === w.routineId)?.name || "Entreno libre", exN = (w.exercises || []).length;
+  return `
+        <button class="item tap" type="button" data-act="${w.source === "hevy" ? "view-workout" : "edit-workout"}" data-id="${w.id}">
+          <span class="cat-ico" style="--c:var(--hab)"></span>
+          <span class="t">${esc(name)}${w.source === "hevy" ? ` <span class="tag" style="--c:var(--cyan)">Hevy</span>` : ""}<small>${dayName(w.date)}<span class="w-ex"> · ${exN} ${exN === 1 ? "ejercicio" : "ejercicios"}</span>${w.minutes ? ` · ${w.minutes} min` : ""}</small></span>
+          <b class="num">${num(workoutVolume(w) / 1000)} t</b>
+        </button>`;
 }
 
 // Récords con buscador (el filtrado se hace sin repintar, para no perder el teclado)
 function recordsZone(recs) {
   if (!recs.length) return `<section class="card"><div class="empty">Aún no hay récords. Aparecerán al apuntar o importar entrenos con peso.</div></section>`;
   return `<section class="card">
-    <div class="search"><span>${icon.search}</span><input class="input" type="search" id="rec-search" placeholder="Buscar ejercicio…" autocomplete="off" value="${esc(ui.recQuery)}" aria-label="Buscar ejercicio"></div>
-    <div class="list" id="rec-list">${recs.map(r => `
+    ${recordsBody(recs)}
+  </section>`;
+}
+const recordRow = r => `
       <button class="item tap" type="button" data-act="record" data-name="${esc(r.name)}" data-search="${esc(searchKey(r.name))}">
         <span class="t">${esc(r.name)}<small>${r.best.r} reps · ${shortDate(r.best.date)} · ${r.sessions} ${r.sessions === 1 ? "sesión" : "sesiones"}</small></span>
         <b class="num" style="color:var(--hab)">${kg(r.best.w)}</b>
-      </button>`).join("")}</div>
-    <div class="empty" id="rec-none" hidden>Ningún ejercicio coincide con la búsqueda.</div>
-  </section>`;
-}
+      </button>`;
+const recordsBody = recs => `<div class="search"><span>${icon.search}</span><input class="input" type="search" id="rec-search" placeholder="Buscar ejercicio…" autocomplete="off" value="${esc(ui.recQuery)}" aria-label="Buscar ejercicio"></div>
+    <div class="list" id="rec-list">${recs.map(recordRow).join("")}</div>
+    <div class="empty" id="rec-none" hidden>Ningún ejercicio coincide con la búsqueda.</div>`;
 const searchKey = t => String(t).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 
 // Detalle de un entreno importado de Hevy (solo lectura: se edita en Hevy)
@@ -314,6 +395,9 @@ export function mount(root, _state, signal) {
       case "rt-start": startRoutine(); break;
       case "rt-edit": openRoutineEditor(); break;
       case "rt-undo": undoRoutineUp(); break;
+      case "gym-older": openOlderWorkouts(); break;
+      case "gym-records": openAllRecords(); break;
+      case "routines": openRoutines(); break;
       case "gym-more": ui.gymMonths += 3; rerender(); break;
       case "gym-source": update(s => { s.settings.gymSource = b.dataset.v; }); break;
       case "new-routine": openRoutineForm(); break;
@@ -328,12 +412,17 @@ export function mount(root, _state, signal) {
   }, { signal });
 
   mountFitCharts(root, signal);
+  mountFitList(root, signal);
 
   // que la pestaña elegida se vea en la fila de pestañas (en el móvil no caben todas)
   const chips = root.querySelector(".chips"), sel = chips?.querySelector('[aria-selected="true"]');
   if (sel && (sel.offsetLeft + sel.offsetWidth > chips.scrollLeft + chips.clientWidth || sel.offsetLeft < chips.scrollLeft)) chips.scrollLeft = sel.offsetLeft - 16;
 
-  // buscador de récords
+  mountRecordSearch(root);
+}
+
+// Buscador de récords (en la pestaña o en su ventana; el elemento desaparece al repintar)
+function mountRecordSearch(root) {
   const search = root.querySelector("#rec-search");
   const filterRecords = () => {
     const q = searchKey(search.value.trim());
@@ -342,6 +431,6 @@ export function mount(root, _state, signal) {
     root.querySelectorAll("#rec-list [data-search]").forEach(el => { const show = !q || el.dataset.search.includes(q); el.hidden = !show; if (show) n++; });
     root.querySelector("#rec-none").hidden = n > 0;
   };
-  search?.addEventListener("input", filterRecords, { signal });
+  search?.addEventListener("input", filterRecords);
   if (search?.value) filterRecords();
 }
