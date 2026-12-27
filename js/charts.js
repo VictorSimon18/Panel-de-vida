@@ -189,8 +189,8 @@ export function heatmap(days, { color = "#e88fb4", today = null } = {}) {
  * Tendencia en el tiempo: puntos diarios suaves y una línea con la media.
  * points: [{ date: "AAAA-MM-DD", value, avg }] en orden. El eje X es de fechas reales (los días sin dato quedan como hueco).
  */
-export function trendChart(points, { color = "#e88fb4", format = v => v, from, to } = {}) {
-  const w = 330, h = 150, pad = { l: 34, r: 8, t: 12, b: 22 };
+export function trendChart(points, { color = "#e88fb4", format = v => v, from, to, w = 330, h = 150 } = {}) {
+  const pad = { l: 34, r: 8, t: 12, b: 22 };
   const iw = w - pad.l - pad.r, ih = h - pad.t - pad.b;
   const t = s => { const [y, m, d] = s.split("-").map(Number); return Date.UTC(y, m - 1, d) / 864e5; };
   const t0 = t(from || points[0].date), t1 = Math.max(t(to || points.at(-1).date), t0 + 1);

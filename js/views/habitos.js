@@ -20,7 +20,7 @@ import { openWorkoutForm, openRoutineForm, openBodyForm, openWellbeingForm, open
 
 const ui = { tab: "habitos", archived: false, gymView: "entrenos", gymMonths: 3, recQuery: "" };
 const TABS = { habitos: "Hábitos", rutina: "Rutina", gym: "Gimnasio", cuerpo: "Cuerpo", nutricion: "Nutrición", pasos: "Pasos", bienestar: "Bienestar" };
-const FIT = ["rutina", "nutricion", "pasos"];   // en el ordenador caben enteras en la ventana
+const FIT = ["rutina", "cuerpo", "nutricion", "pasos"];   // en el ordenador caben enteras en la ventana
 const num = n => new Intl.NumberFormat("es-ES", { maximumFractionDigits: 1, useGrouping: "always" }).format(n);
 const shortDate = s => new Intl.DateTimeFormat("es-ES", { day: "numeric", month: "short" }).format(parseISO(s)).replace(".", "");
 const dayName = s => { const t = new Intl.DateTimeFormat("es-ES", { weekday: "short", day: "numeric", month: "short" }).format(parseISO(s)).replace(/\./g, ""); return t[0].toUpperCase() + t.slice(1); };
@@ -214,11 +214,12 @@ function viewWorkout(state, id) {
 
 // ---------- Cuerpo
 function cuerpoTab(state) {
-  const list = [...state.habits.body].sort((a, b) => b.date.localeCompare(a.date));
+  const desk = isDesk();
+  const list = byDateDesc(state);
   const withW = list.filter(b => b.weight != null);
   const last = withW[0], prev = withW[1];
   const delta = last && prev ? last.weight - prev.weight : null;
-  return `<section class="card">
+  const card = `<section class="card">
     <div class="btn-row"><button class="btn primary" type="button" data-act="new-body">${icon.plus} Nueva medición</button></div>
     ${last ? `
       <div class="body-now">
@@ -226,13 +227,35 @@ function cuerpoTab(state) {
         ${delta != null ? `<span class="tag" style="--c:${delta <= 0 ? "var(--fin)" : "var(--agenda)"}">${delta > 0 ? "+" : delta < 0 ? "−" : "±"}${kg(Math.abs(delta))} desde el ${shortDate(prev.date)}</span>` : ""}
       </div>
       ${weightTrendBlock(state)}` : ""}
-    ${list.length ? `<div class="list">${list.slice(0, 12).map(b => `
+    ${!list.length ? `<div class="empty">Apunta tu peso (y si quieres, % de grasa y cintura) para ver cómo evoluciona.</div>` : desk ? "" : `<div class="list">${bodyRows(list.slice(0, 12))}</div>`}
+  </section>`;
+  if (!desk) return `${card}
+  ${nutriWeightCard(state)}`;
+  return `${card}<div class="d-stack">${nutriWeightCard(state)}${list.length ? `
+    <button class="card body-log" type="button" data-act="body-log">
+      <span class="t"><b>Peso día a día</b><small>${list.length} ${list.length === 1 ? "medición" : "mediciones"} · última: ${dayName(list[0].date)}</small></span>
+      <span class="btn small">Ver todo</span>
+    </button>` : ""}</div>`;
+}
+
+const byDateDesc = state => [...state.habits.body].sort((a, b) => b.date.localeCompare(a.date));
+const bodyRows = list => list.map(b => `
       <button class="item tap" type="button" data-act="edit-body" data-id="${b.id}">
         <span class="t">${dayName(b.date)}<small>${[b.fat != null ? `${num(b.fat)} % grasa` : "", b.waist != null ? `${num(b.waist)} cm cintura` : ""].filter(Boolean).join(" · ") || "Solo peso"}</small></span>
         <b class="num">${b.weight != null ? kg(b.weight) : "—"}</b>
-      </button>`).join("")}</div>` : `<div class="empty">Apunta tu peso (y si quieres, % de grasa y cintura) para ver cómo evoluciona.</div>`}
-  </section>
-  ${nutriWeightCard(state)}`;
+      </button>`).join("");
+
+/** Ventana con todas las mediciones (ordenador); al pulsar una se edita */
+function openBodyLog() {
+  const sheet = openSheet(`
+    <h2>Peso día a día</h2>
+    <p class="hint">Pulsa una medición para editarla o borrarla.</p>
+    <div class="list body-log-list">${bodyRows(byDateDesc(getState()))}</div>
+    <button class="btn" type="button" data-close>Cerrar</button>`);
+  sheet.addEventListener("click", e => {
+    const row = e.target.closest('[data-act="edit-body"]');
+    if (row) openBodyForm(row.dataset.id);
+  });
 }
 
 // ---------- Bienestar: sueño y ánimo
@@ -297,6 +320,7 @@ export function mount(root, _state, signal) {
       case "edit-routine": openRoutineForm(id); break;
       case "record": openRecordDetail(b.dataset.name); break;
       case "new-body": openBodyForm(); break;
+      case "body-log": openBodyLog(); break;
       case "edit-body": openBodyForm(id); break;
       case "wellbeing": openWellbeingForm(); break;
       case "edit-wb": openWellbeingForm(b.dataset.date); break;

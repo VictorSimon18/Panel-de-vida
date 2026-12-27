@@ -2,7 +2,8 @@
 
 import { int } from "../ui.js";
 import { parseISO, addDays } from "../stats.js";
-import { trendChart } from "../charts.js";
+import { trendChart, fitChart } from "../charts.js";
+import { isDesk } from "../desk.js";
 import { weightTrend, nutritionWeeks, maintenance } from "../trends.js";
 
 const num1 = n => new Intl.NumberFormat("es-ES", { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(n);
@@ -16,13 +17,14 @@ export function weightTrendBlock(state) {
   const tr = weightTrend(state, 90);
   if (tr.points.length < 2) return "";
   const perWeek = tr.change30 != null ? tr.change30 / 30 * 7 : null;
+  const chart = size => trendChart(tr.points, { color: "#e88fb4", format: kg1, from: tr.points[0].date, to: tr.today, ...size });
   return `
     <div class="week-stats">
       <div><b class="num" style="color:var(--hab)">${kg1(tr.last.avg)}</b><small>media de 7 días</small></div>
       <div><b class="num" style="color:${tr.change7 != null ? tone(tr.change7) : ""}">${tr.change7 != null ? signedKg(tr.change7) : "—"}</b><small>en 7 días</small></div>
       <div><b class="num" style="color:${tr.change30 != null ? tone(tr.change30) : ""}">${tr.change30 != null ? signedKg(tr.change30) : "—"}</b><small>en 30 días</small></div>
     </div>
-    ${trendChart(tr.points, { color: "#e88fb4", format: kg1, from: tr.points[0].date, to: tr.today })}
+    ${isDesk() ? fitChart("peso", chart) : chart()}
     <div class="legend"><span style="--c:var(--hab)">Media de 7 días</span><span class="dot-faint">Peso de cada día</span>${perWeek != null ? `<span class="no-dot">Ritmo: <b class="num" style="color:${tone(perWeek)}">${signedKg(perWeek)}/semana</b></span>` : ""}</div>`;
 }
 

@@ -337,7 +337,7 @@ kbd {
   .view[data-route="resumen"] .d-row .card-h { font-size: 13px; white-space: nowrap; }
 }
 
-/* ---------- Hábitos: Rutina, Nutrición y Pasos caben enteras en la ventana ----------
+/* ---------- Hábitos: Rutina, Cuerpo, Nutrición y Pasos caben enteras en la ventana ----------
    Las tarjetas se reparten el alto que queda y la gráfica llena lo que sobra en la suya (fitChart).
    El min-height es el tope: en ventanas más bajas la página vuelve a bajar. */
 @media (min-width: 1024px) {
@@ -374,10 +374,21 @@ kbd {
 
   /* Nutrición: el reparto de macros, uno por línea; la tabla reparte sus filas en el alto que queda */
   .d-nutricion .macro-split ~ .legend { flex: 1 1 0; min-height: 0; max-height: 150px; margin-top: 10px; flex-flow: column nowrap; justify-content: space-evenly; gap: 2px; font-size: 13.5px; }
-  .d-nutricion .nw-table { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; overflow-y: auto; }
-  .d-nutricion .nw-row { flex: 1 0 auto; max-height: 52px; align-items: center; padding-block: 3px; }
-  .d-nutricion .nw-row.head { flex: none; }
-  .d-nutricion .nw-row > span { white-space: nowrap; }
+  :is(.d-nutricion, .d-cuerpo) .nw-table { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; overflow-y: auto; }
+  :is(.d-nutricion, .d-cuerpo) .nw-row { flex: 1 0 auto; max-height: 52px; align-items: center; padding-block: 3px; }
+  :is(.d-nutricion, .d-cuerpo) .nw-row.head { flex: none; }
+  :is(.d-nutricion, .d-cuerpo) .nw-row > span { white-space: nowrap; }
+
+  /* Cuerpo: a la derecha, las semanas y el botón que abre el peso día a día */
+  .view > .d-fit.d-cuerpo { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .d-cuerpo .card.body-log { flex: none; flex-direction: row; align-items: center; justify-content: space-between; gap: 12px; padding-block: 14px; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+  .d-cuerpo .body-log:hover { border-color: color-mix(in srgb, var(--hab) 55%, transparent); }
+  .body-log .t { display: grid; gap: 3px; }
+  .body-log b { font-size: 15px; font-weight: 650; }
+  .body-log small { color: var(--muted); font-size: 13px; }
+  .sheet .body-log-list { display: flex; flex-direction: column; gap: 6px; max-height: 52vh; margin: 12px 0; overflow-y: auto; }
+  .sheet .body-log-list > .item { flex: none; border: 0; border-radius: 13px; padding: 9px 12px; background: rgba(255, 255, 255, .055); }
+  .sheet .body-log-list > .item:hover { background: rgba(255, 255, 255, .1); }
 
   /* Rutina: los botones, en una fila al pie; con muchos ejercicios, dos columnas */
   .d-rutina .card:has(> .rt-steps) { display: grid; grid-template: auto minmax(0, 1fr) auto auto / minmax(0, 1fr) auto; column-gap: 10px; }
@@ -412,7 +423,9 @@ kbd {
   .view > .d-fit .rt-steps ~ .btn { min-height: 42px; }
   .view > .d-fit .list { gap: 5px; }
   .d-fit .nutri-hero { margin: 8px 0 10px; }
-  .d-nutricion .kv.big { font-size: 13.5px; }
+  :is(.d-nutricion, .d-cuerpo) .kv.big { font-size: 13.5px; }
+  .d-cuerpo .nw-row { padding-block: 0; }
+  .d-cuerpo .kv.big { padding-block: 6px; margin-top: 6px; }
   /* con el aviso debajo solo caben dos semanas */
   .d-stack:has(> :nth-child(2)) .rt-cal { grid-template-rows: auto repeat(2, minmax(0, 1fr)); }
   .d-stack:has(> :nth-child(2)) .rt-cal span:nth-of-type(-n+14) { display: none; }
@@ -421,8 +434,8 @@ kbd {
   .view[data-route="habitos"] { --gap: 10px; }
   .view[data-route="habitos"] .d-head .btn { padding-block: 7px; }
   .view[data-route="habitos"] .tiles .tile { min-height: 92px; }
-  .d-nutricion .kv.big { padding-block: 5px; margin-top: 4px; }
-  .d-nutricion .nw-row { padding-block: 1px; }
+  :is(.d-nutricion, .d-cuerpo) .kv.big { padding-block: 5px; margin-top: 4px; }
+  :is(.d-nutricion, .d-cuerpo) .nw-row { padding-block: 1px; }
   .d-pasos > .card:nth-child(3) .item { min-height: 38px; }
   .d-pasos > .card:nth-child(3) .item small { margin-top: 0; }
   /* el nombre y su detalle, en la misma línea */
@@ -431,7 +444,7 @@ kbd {
 /* ventanas estrechas: las tres columnas, con menos adornos */
 @media (min-width: 1024px) and (max-width: 1279px) {
   .view > .d-fit.d-pasos:has(> :nth-child(3)) { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr) minmax(0, 1.2fr); }
-  .d-fit .kv, .d-nutricion .kv.big { font-size: 13px; gap: 8px; }
+  .d-fit .kv, :is(.d-nutricion, .d-cuerpo) .kv.big { font-size: 13px; gap: 8px; }
   .d-fit .kv .num { white-space: normal; text-align: right; }
   .d-pasos .item b small { font-size: 10.5px; }
   .d-pasos .item b { letter-spacing: -.02em; }
@@ -444,7 +457,7 @@ kbd {
   .d-fit .nutri-hero { gap: 10px; }
   .d-fit .nutri-hero .t > b { font-size: 18px; }
   .d-fit .week-stats b { font-size: 16px; }
-  .d-nutricion .nw-table { font-size: 12px; }
-  .d-nutricion .nw-row { gap: 4px; }
-  .d-nutricion .nw-row small { display: none; }
+  :is(.d-nutricion, .d-cuerpo) .nw-table { font-size: 12px; }
+  :is(.d-nutricion, .d-cuerpo) .nw-row { gap: 4px; }
+  :is(.d-nutricion, .d-cuerpo) .nw-row small { display: none; }
 }
